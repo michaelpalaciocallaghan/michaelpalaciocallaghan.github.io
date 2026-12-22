@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Michael Palacio | Senior Software Engineer</title>
+<meta name="description" content="My path from Champlain College through data engineering and software architecture to SailPoint.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d7eaff">
+<link rel="preload" href="display.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="campus0.webp" as="image"><link rel="icon" href="brand.svg"><link rel="stylesheet" href="main.css">
+
+<script defer src="journey.js"></script><script defer src="ui.js"></script><script defer src="outdoors.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true">
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4 19 12 6 20Z"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3.5 15v3a2.5 2.5 0 0 0 2.5 2.5h12a2.5 2.5 0 0 0 2.5-2.5v-3"/></symbol>
+<symbol id="add" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+
+<symbol id="office" viewBox="0 0 24 24"><path d="M3 21h18M5 21V3h11v18m0-12h4v12M8.5 7h.2m3.6 0h.2m-4 4h.2m3.6 0h.2M10 21v-5h2v5"/></symbol>
+<symbol id="eclipse" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-10-10 7.7 7.7 0 0 0 10 10Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m10 8h-2M12 22v-2M2 12h2M5 5l1.4 1.4M19 5l-1.4 1.4M5 19l1.4-1.4M19 19l-1.4-1.4"/></symbol>
+<symbol id="cap" viewBox="0 0 24 24"><path d="M1 9 12 4l11 5-11 5-11-5ZM5 11v6q7 5 14 0v-6m3-1v6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="drag" viewBox="0 0 24 24"><path d="M9 14V5a1.55 1.55 0 0 1 3.1 0v6-2a1.55 1.55 0 0 1 3.1 0v2-1a1.55 1.55 0 0 1 3.1 0v2a1.5 1.5 0 0 1 3 .3v3.2q0 3-3 6H11l-5.5-6.3q-1.2-2.1 1.1-2.5L9 14ZM5 3 2 6l3 3m13-6 3 3-1.5 1.5"/></symbol>
+<symbol id="house" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9"/></symbol>
+<symbol id="infoIcon" viewBox="0 0 24 24"><path d="M10 11h2v7m-2 0h4" stroke-width="2.5"/><circle cx="12" cy="6.2" r="1.6" fill="currentColor" stroke="none"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+</svg>
+<header>
+ <button class="brand" aria-label="Michael Palacio, return to Champlain College"><strong>Michael Palacio</strong><span>Senior Software Engineer</span></button>
+ <nav aria-label="Portfolio">
+  <button id="journey" aria-current="page">Journey</button>
+  <button data-show="work">Experience</button>
+  <button data-show="about">About</button>
+ </nav>
+ <div class="tools">
+  <button id="weather" hidden title="Pause outdoor effects" aria-label="Pause outdoor effects"><svg><use href="#pause"/></svg></button>
+  <button id="mode" title="Switch to night" aria-label="Switch to night"><svg><use href="#eclipse"/></svg></button>
+  <a href="resume.pdf" class="talk" download aria-label="Download résumé"><svg><use href="#download"/></svg><span>Résumé</span></a>
+ </div>
+</header>
+<main id="home">
+<section id="experience" aria-label="Career journey">
+ <div class="world" aria-label="Choose a building or drag to rotate" role="group">
+ </div>
+ <div class="caption">
+  <button class="step" id="prev" aria-label="Previous location"><svg><use href="#next"/></svg></button>
+  <div aria-live="polite" aria-atomic="true" id="chapter">
+   <div class="date"><svg><use href="#cap"/></svg><time>2013 – 2017</time><span id="city"></span></div>
+   <h1>Champlain College</h1>
+   <div class="captionRole"><p id="role">B.S. in Business Administration and Management</p></div>
+   <button id="details" aria-haspopup="dialog"><span>My experience</span><svg><use href="#arrow"/></svg></button>
+  </div>
+  <button class="step" id="nextPlace" aria-label="Next location"><svg><use href="#next"/></svg></button>
+ </div>
+ <div class="base">
+  <div class="hint"><svg><use href="#drag"/></svg><span>Drag to rotate</span></div>
+  <div class="timeline" role="group" aria-label="Career timeline"></div>
+  <button id="homebase" title="Home in Austin, Texas"><svg><use href="#house"/></svg><span>Home in Austin, Texas</span></button>
+ </div>
+</section>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle" aria-describedby="eyebrow">
+ <form method="dialog"><button aria-label="Close"><svg><use href="#add"/></svg></button></form>
+ <div class="dialogHead">
+  <img id="portrait" width="124" height="83" alt="">
+  <div><small id="eyebrow"></small><h2 id="detailTitle"></h2><div class="org"></div></div>
+ </div>
+ <div class="description"></div>
+ <div class="dialogActions">
+  <a id="website" target="_blank" rel="noopener noreferrer">Official website <svg><use href="#external"/></svg></a>
+  <button id="switchDetail"></button>
+ </div>
+</dialog>
+<dialog id="work" class="section" aria-label="Experience"><form method="dialog"><button aria-label="Close"><svg><use href="#add"/></svg></button></form>
+<h2>Experience<span>.</span></h2>
+<div id="history"></div></dialog>
+<dialog id="about" class="section" aria-label="About me"><form method="dialog"><button aria-label="Close"><svg><use href="#add"/></svg></button></form>
+<h2>About me<span>.</span></h2>
+<p>I’m Michael Palacio, a Senior Software Engineer at SailPoint, based in Austin, Texas.</p>
+<p>I studied business administration and management at Champlain College and spent part of my final year on the State of Vermont’s IT team. I started my first full-time data job at Potoo® in Norwalk, Connecticut.</p>
+<p>At NICE, I moved from analyzing data with SQL and Hadoop to building APIs and designing software on AWS. In July 2025, I joined SailPoint.</p>
+<a class="primaryLink" href="resume.pdf" download>Download résumé <svg><use href="#download"/></svg></a></dialog>
+</body></html>

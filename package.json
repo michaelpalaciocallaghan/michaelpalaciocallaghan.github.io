@@ -1,0 +1,9 @@
+{
+  "name": "michael-palacio-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --check dist/journey.js && node --check dist/ui.js && node --check dist/outdoors.js"
+  }
+}
