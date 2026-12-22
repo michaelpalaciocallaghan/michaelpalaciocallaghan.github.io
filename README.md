@@ -21,5 +21,13 @@ Visit http://127.0.0.1:8000/ and press Ctrl+C in the terminal when finished. On 
 
 ## Quick checks
 
-Run `npm run build` with Node.js installed for optional JavaScript syntax checks. The command requires no dependencies. Use the arrow keys or timeline to change locations. Champlain has autumn leaves, Vermont has snow and waving flags, and the other scenes have summer foliage. The pause button controls the outdoor effects. Reduced motion starts with effects off. Clicking the building opens personal experience and the round information button opens the organization overview.
-"# Michael-Palacio-Portfolio" 
+Run `npm run build` with Node.js installed for optional JavaScript syntax checks. The command requires no dependencies. Use the arrow keys or timeline to change locations. With Christmas off, Champlain has autumn leaves, Vermont has snow and waving flags, and the other scenes have summer foliage. The pause button controls the outdoor effects. Reduced motion starts with effects off. Clicking the building opens personal experience and the round information button opens the organization overview.
+
+## Skills and holiday theme
+
+Choose **Skills** to view the two badge rows. Hover to pause or choose **Show all** to browse the complete grouped list. With reduced motion enabled, the two rows can be scrolled manually.
+
+- Edit the categories in `dist/skills.js` to change the badges. The order array controls which badges appear first.
+- The tree button turns Christmas mode on or off independently of the light and dark themes. The theme starts on and remembers the visitor's choice in local storage when available.
+- `dist/outdoors.js` contains the decorations array. Adjust the lights and wreath anchors in the coordinate space of the 384 × 256 building previews. Only the selected building draws moving effects.
+- `dist/extras.css` contains the skill badge styles, scrolling speed and winter backgrounds. The MP site icon is `dist/brand.svg`.

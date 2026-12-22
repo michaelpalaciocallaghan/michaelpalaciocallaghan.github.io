@@ -1,0 +1,117 @@
+.brand{display:grid;grid-template-columns:auto 1fr;align-items:center;text-align:left;gap:0 12px}
+.monogram{grid-row:span 2;border-radius:26%;box-shadow:0 4px 13px #145ec624}
+.tools{gap:4px}
+.tools button svg{width:20px;height:20px}
+#holiday[aria-pressed=true]{color:#00634a;background:#ffffffad;box-shadow:0 0 0 1px #fff7 inset}
+#holiday[aria-pressed=true]:hover{background:white}
+.night #holiday[aria-pressed=true]{background:#104338;color:#95fbd1;box-shadow:inset 0 0 0 1px #538e8380}
+:root.christmas:not(.night) body{
+  background:linear-gradient(#eff8ff9c, #edf7ff30 30%, #e5f3ff00 49%, #f4f9ffce 64%, #f9fcff 73%, #fff),
+   url('winter-day.webp') top center / 100% 73% no-repeat,#f9fcff;
+  --muted:#394e66;
+}
+:root.night.christmas body{
+  background:linear-gradient(#07142b0d,#07142b00 44%,#0c1c364a 54%,#0d192be8 67%,#0d192b 73%),
+   url('winter-night.webp') top center / 100% 73% no-repeat,#0d192b;
+}
+.christmas.night .building:not(.selected) .facade img{filter:brightness(1.35)}
+.christmas.night .building:not(.selected){opacity:max(.54,var(--depth))!important}
+.christmas.night .building:not(.selected):is(:hover,:focus-within){opacity:.93!important}
+.christmas .selected .facade img{filter:drop-shadow(0 1px 3px #1f72ca) drop-shadow(0 0 14px #5fb9ffb3) drop-shadow(0 9px 16px #1c527664)}
+.christmas.night .selected .facade img{filter:drop-shadow(0 0 2px #99daff) drop-shadow(0 0 13px #3f9fffb8) drop-shadow(0 8px 18px #06357bd1)}
+.christmas .world:is(.transitioning,.moving) .facade img{filter:none}
+.christmas .step{background:color-mix(in srgb,var(--card) 60%,transparent)}
+#skills{
+  --plate:#ffffffeb;--rule:#cae0f3;--tint:#e0effe;
+  width:min(850px,94vw);padding:clamp(20px,3vw,38px);
+  background:radial-gradient(ellipse at 12% 0%, #dbeaff95, transparent 60%),
+  radial-gradient(ellipse at 95% 65%,#bcf5ed5c,transparent 50%),#f8fbff;
+  border-color:#fff;
+}
+.night #skills{
+  --plate:#142942;--rule:#284461;--tint:#203754;
+  background:radial-gradient(ellipse at 10% 0%, #17375d99,transparent 60%),
+  radial-gradient(ellipse at 97% 70%,#1239447a,transparent 52%),#0c192c;
+  border-color:#334e6e;
+}
+#skills form{margin:0 0 0 8px}
+#skills form button{background:var(--plate);border-color:var(--rule)}
+#skills form button:hover,#expand:hover{background:var(--tint)}
+.skill-title{display:flex;align-items:center;gap:13px}
+.skill-title>svg{color:var(--accent);width:31px;height:31px}
+.skill-title h2{margin:0;font-size:clamp(24px,4vw,34px);line-height:38px}
+#ribbons{display:grid;gap:12px;margin:29px -10px 24px;padding:7px 0;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);overflow:hidden}
+.lane{min-width:0;overflow:hidden;padding:5px 0}
+.track,.badge-set{display:flex;align-items:center;width:max-content;padding:0;margin:0;list-style:none}
+.track{animation:flow 105s linear infinite}
+.lane:nth-child(2) .track{animation-direction:reverse;animation-duration:112s;animation-delay:-16s}
+#ribbons:is(:hover,:active) .track{animation-play-state:paused}
+@keyframes flow{to{transform:translateX(-50%)}}
+.tech{
+ display:inline-flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid var(--rule);
+ background:var(--plate);color:var(--ink);border-radius:30px;box-shadow:0 2px 4px #17446d09;
+ font-size:16px;font-weight:550;letter-spacing:-.012em;padding:11px 19px;margin-right:12px;
+}
+.tech svg{color:var(--tone);width:20px;height:20px}
+.tone-0{--tone:#8052cc}.tone-1{--tone:#1461d9}.tone-2{--tone:#007e9d}
+.tone-3{--tone:#b36308}.tone-4{--tone:#147abc}.tone-5{--tone:#c63860}.tone-6{--tone:#008765}
+.night .tech svg{color:color-mix(in srgb,var(--tone),#fff 46%)}
+.skill-tools{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:18px;font-size:14px;color:var(--muted)}
+#expand{padding:8px 17px;background:var(--plate);font-weight:600;color:var(--accent);border-radius:25px;border:1px solid var(--rule)}
+#catalog{clear:both;margin:20px 0;max-height:52svh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#catalog h3{line-height:1.4;font-family:inherit;font-size:16px;letter-spacing:-.015em;margin:15px 0 10px}
+#catalog .badge-set{flex-wrap:wrap;gap:7px;width:auto}
+#catalog .tech{font-size:14px;padding:6px 11px;margin:0;gap:6px}
+#catalog svg{width:16px;height:16px}
+@media(prefers-reduced-motion:reduce){
+  .lane{overflow-x:auto;padding:6px 8%;scrollbar-width:thin}
+  .track .badge-set[aria-hidden]{display:none}
+}
+@media(max-width:1050px){
+  header{padding:0 3%}nav{gap:20px}.tools{gap:1px}
+  .brand{gap:0 8px}.monogram{width:34px;height:34px}
+  .tools button{width:36px;height:36px}
+}
+@media(min-width:791px) and (max-width:890px){
+  .talk{width:40px;height:40px;padding:0}.talk span{display:none}
+}
+@media(max-width:790px){
+  nav{gap:clamp(15px,6vw,36px)}.tools button{width:34px;height:36px}
+  header{padding:0 4%}
+  :root.christmas body{background-size:auto,100% 73%,auto}
+  .tech{font-size:14px;padding:9px 14px;gap:7px;margin-right:9px}
+  #ribbons{margin:21px -10px 18px;gap:4px}
+}
+@media(max-width:400px){
+  header{padding:0 12px}
+  .monogram{display:none}.brand{display:flex;align-items:start}
+  .tools button{width:32px;height:34px}.talk{width:34px;height:34px}
+  .brand span{font-size:12px}
+}
+@media(max-width:345px){
+  nav{gap:14px;font-size:14px}.tools button{width:28px;height:31px}.talk{width:30px;height:30px}
+  .skill-title>svg{display:none}
+}
+.wreath{display:none;position:absolute;height:auto;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px #150e0270)}
+.christmas .wreath{display:block}
+/* Keep the ornaments round in portrait layouts and anchor the snow
+   to the bottom of the scene, regardless of the caption's height. */
+@media(max-aspect-ratio:1/1){
+  :root.christmas:not(.night) body,:root.christmas.night body{background:var(--card)}
+  .christmas #experience{position:relative;isolation:isolate}
+  .christmas #experience:before{
+    content:"";grid-row:1;grid-column:1;z-index:-1;pointer-events:none;
+    position:absolute;grid-area:1 / 1 / 2 / 2;inset:calc(-1 * var(--nav)) 0 0;
+    background:linear-gradient(#deefff 0%,#c1e3ff 70%,#fff 100%);
+  }
+  .christmas.night #experience:before{background:linear-gradient(#020c26,#08214c 71%,#0d192b)}
+  .christmas .world:before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+    background:url('winter-day.webp') center bottom / 100% auto no-repeat;
+    mask-image:linear-gradient(to top,transparent,#000 8vw,#000 36vw,transparent 55vw)
+  }
+  .christmas.night .world:before{background-image:url('winter-night.webp')}
+  .christmas .caption{position:relative;grid-row:2;grid-column:1}
+  .christmas .world{grid-row:1;grid-column:1}
+
+}

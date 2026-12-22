@@ -18,7 +18,7 @@ const stories=[
   ]
  },
  {
-  org:'Potoo',label:'Potoo',period:'Aug 2018 – Dec 2020',year:'2018',
+  org:'Potoo®',label:'Potoo®',period:'Aug 2018 – Dec 2020',year:'2018',
   role:'Data Analyst → Data Engineer',location:'Norwalk, Connecticut',setting:'On-site · Norwalk, CT',
   type:'Company',site:'https://potoosolutions.com/about',
   summary:'Potoo helps brands understand how their products are sold on online marketplaces. Its software and services help teams monitor prices, identify unauthorized sellers and manage distribution.',

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="christmas">
 <head>
 <meta charset="utf-8">
 <title>Michael Palacio | Senior Software Engineer</title>
@@ -10,9 +10,12 @@
 <link rel="preload" href="campus0.webp" as="image"><link rel="icon" href="brand.svg"><link rel="stylesheet" href="main.css">
 
 <script defer src="journey.js"></script><script defer src="ui.js"></script><script defer src="outdoors.js"></script>
+<link rel="stylesheet" href="extras.css"><script defer src="skills.js"></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true">
+<symbol id="tree" viewBox="0 0 24 24"><path d="M12 2 6.7 9H9L4 15h3L3 20h18l-4-5h3l-5-6h2.3L12 2Zm0 18v2"/></symbol>
+<symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5v14M16 5v14"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 4 19 12 6 20Z"/></symbol>
 <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3.5 15v3a2.5 2.5 0 0 0 2.5 2.5h12a2.5 2.5 0 0 0 2.5-2.5v-3"/></symbol>
@@ -30,13 +33,15 @@
 <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
 </svg>
 <header>
- <button class="brand" aria-label="Michael Palacio, return to Champlain College"><strong>Michael Palacio</strong><span>Senior Software Engineer</span></button>
+ <button class="brand" aria-label="Michael Palacio, return to Champlain College"><img class="monogram" src="brand.svg" width="40" height="40" alt=""><strong>Michael Palacio</strong><span>Senior Software Engineer</span></button>
  <nav aria-label="Portfolio">
   <button id="journey" aria-current="page">Journey</button>
   <button data-show="work">Experience</button>
+  <button data-show="skills" aria-haspopup="dialog">Skills</button>
   <button data-show="about">About</button>
  </nav>
  <div class="tools">
+  <button id="holiday" aria-pressed="true" title="Turn off Christmas theme" aria-label="Christmas theme"><svg><use href="#tree"/></svg></button>
   <button id="weather" hidden title="Pause outdoor effects" aria-label="Pause outdoor effects"><svg><use href="#pause"/></svg></button>
   <button id="mode" title="Switch to night" aria-label="Switch to night"><svg><use href="#eclipse"/></svg></button>
   <a href="resume.pdf" class="talk" download aria-label="Download résumé"><svg><use href="#download"/></svg><span>Résumé</span></a>
@@ -78,6 +83,13 @@
 <dialog id="work" class="section" aria-label="Experience"><form method="dialog"><button aria-label="Close"><svg><use href="#add"/></svg></button></form>
 <h2>Experience<span>.</span></h2>
 <div id="history"></div></dialog>
+<dialog id="skills" class="section" aria-labelledby="skills-title">
+  <form method="dialog"><button aria-label="Close"><svg><use href="#add"/></svg></button></form>
+  <div class="skill-title"><svg aria-hidden="true"><use href="#stack"/></svg><h2 id="skills-title">Technical skills</h2></div>
+  <div id="ribbons"></div>
+  <div id="catalog" hidden></div>
+  <div class="skill-tools"><span id="skill-count"></span><button id="expand" aria-expanded="false" aria-controls="catalog">Show all</button></div>
+</dialog>
 <dialog id="about" class="section" aria-label="About me"><form method="dialog"><button aria-label="Close"><svg><use href="#add"/></svg></button></form>
 <h2>About me<span>.</span></h2>
 <p>I’m Michael Palacio, a Senior Software Engineer at SailPoint, based in Austin, Texas.</p>
