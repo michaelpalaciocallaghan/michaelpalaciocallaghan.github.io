@@ -34,13 +34,13 @@
     seed=1267+index
     palette=index===0?autumn:index===2?summer:oak
     leaves=[]; sprays=[]; snow=[]
-    if (index===1 || festive()) {
+    if (index===1) {
       for(let k=0;k<152;k++) {
         const depth=random()**2
         snow.push({x:random()*1850-160, y:random(), speed:.073+depth*.11+random()*.046,
           radius:1.6+depth*4.9, phase:random()*tau, opacity:.52+random()*.44})
       }
-      if (index===1) return
+      return
     }
     for(const [cx,cy,rx,ry,base] of groves[index]) {
       // Each short branch has a fixed root, a weighted tip, and leaf clusters
@@ -90,7 +90,6 @@
       ctx.drawImage(s.tuft,-s.len*.66,-s.len*.62,s.len*1.24,s.len*1.24)
       ctx.restore()
     }
-    if (festive()) return
     for(const l of leaves) {
       const progress=(t/l.period+l.phase)%1
       const age=progress*l.period, roll=age*l.spin+l.angle
@@ -164,136 +163,71 @@
     patch(0,1,0,1,folds)
   }
 
-  // Roof points and wreaths are measured on the 384 x 256 previews.
-  // Each string follows that location's perspective, with slack between hooks.
-  const decorations=[
-    {w:[210,126,45], strings:[
-      [[6,91],[42,45],[99,50],[161,62]],[[162,60],[180,52],[211,49],[243,51],[269,63]],
-      [[271,78],[321,94],[370,104]],[[161,163],[216,161],[279,165]]]},
-    {w:[159,122,41], strings:[
-      [[43,89],[103,73],[162,58],[205,48],[249,79]],[[257,89],[295,79]],[[325,96],[362,131]],
-      [[50,133],[99,118]]]},
-    {w:[181,162,36],strings:[
-      [[11,108],[45,67],[81,25],[110,22],[175,33],[241,44],[300,55],[339,62],[355,69]],
-      [[100,124],[162,128],[222,132],[285,136]]]},
-    {w:[182,177,36],strings:[
-      [[20,90],[64,83]],[[100,78],[151,70],[201,63],[250,57]],
-      [[270,70],[331,61],[373,106]],[[119,157],[183,151],[250,145]]]},
-    {w:[202,164,48],strings:[
-      [[15,106],[58,38],[115,47]],[[147,54],[194,62],[239,70]],[[276,92],[321,100],[365,106]],
-      [[133,95],[153,78],[214,85],[275,92]]]},
-    {w:[237,145,32],strings:[
-      [[69,122],[169,122],[210,122]],[[180,104],[209,78],[235,52],[259,75],[286,100]],
-      [[271,132],[319,132],[366,132]]]}
-  ]
-  const festive=()=>document.documentElement.classList.contains('christmas')
-  const garlands=decorations.map(({strings,w:[x,y,d]},index)=>{
-    const wreath=document.createElement('img')
-    wreath.className='wreath'
-    wreath.alt=''
-    wreath.draggable=false
-    wreath.src='wreath.webp'
-    wreath.style.left=(x/384*100)+'%'
-    wreath.style.top=(y/256*100)+'%'
-    wreath.style.width=(d/384*100)+'%'
-    chapters[index].node.appendChild(wreath)
-    const wire=new Path2D(), bulbs=[]
-    for(const hooks of strings) {
-      wire.moveTo(hooks[0][0],hooks[0][1])
-      for(let i=1;i<hooks.length;i++){
-        const [x0,y0]=hooks[i-1], [x1,y1]=hooks[i]
-        const count=Math.round(Math.hypot(x1-x0,y1-y0)/7)
-        const sag=Math.min(4,count*.45)
-        for(let j=1;j<=count;j++) {
-          const u=j/count
-          const x=x0+(x1-x0)*u, y=y0+(y1-y0)*u+4*sag*u*(1-u)
-          wire.lineTo(x,y)
-          bulbs.push([x,y+1.35])
-        }
-      }
-    }
-    return {wire,bulbs}
+  // One low-resolution particle layer, independent of carousel motion.
+  const flakes=Array.from({length:420},()=>{
+    const d=Math.random()**2
+    return {x:Math.random(),y:Math.random(),r:.8+d*2.25,
+      speed:22+55*d+Math.random()*12,phase:tau*Math.random(),alpha:.44+Math.random()*.48}
   })
-  const lamps=['#ffbf47','#ff5a38','#ffe294'].map((color,i)=>{
-    const lamp=document.createElement('canvas')
-    lamp.width=lamp.height=64
-    const c=lamp.getContext('2d')
-    const g=c.createRadialGradient(32,32,1,32,32,32)
-    g.addColorStop(0,'#fffbd1');g.addColorStop(.2,color+'ef')
-    g.addColorStop(.4,color+'7a');g.addColorStop(1,color+'00')
-    c.fillStyle=g;c.fillRect(0,0,64,64)
-    c.fillStyle=i===1?'#ff9273':'#ffffdd'
-    c.beginPath();c.arc(32,32,6.6,0,tau);c.fill()
-    return lamp
-  })
-  function sparkle(t) {
-    const {wire,bulbs}=garlands[scene]
-    ctx.save()
-    ctx.scale(4,4)
-    ctx.strokeStyle='#183022b8'
-    ctx.lineWidth=.9
-    ctx.stroke(wire)
-    for(let i=0;i<bulbs.length;i++){
-      const [x,y]=bulbs[i]
-      const power=.5+.5*sin(t*2.15-i*.46+sin(i*22))
-      const r=5+power*2
-      ctx.globalAlpha=.74+power*.26
-      ctx.drawImage(lamps[i%5===1?1:i%3===0?2:0],x-r,y-r,2*r,2*r)
+  let width=0,height=0,count=0
+  function flurry(t) {
+    ctx.clearRect(0,0,width,height)
+    ctx.fillStyle='#fff'
+    const gust=17*sin(t*.43)
+    for(let i=0;i<count;i++){
+      const {x,y,r,speed,phase,alpha}=flakes[i]
+      const cx=(x*(width+80)+speed*t*.22)%(width+80)-40+gust+13*sin(t*.94+phase)
+      const cy=(y*(height+12)+speed*t)%(height+12)-6
+      ctx.globalAlpha=alpha*(.83+.17*sin(phase+t*1.35))
+      ctx.beginPath()
+      ctx.arc(cx,cy,r,0,tau)
+      ctx.fill()
     }
-    ctx.restore()
+    ctx.globalAlpha=1
   }
-
-  let enabled=!reduced.matches, timer, frame, last=0, clock=0, observing
-  const maxWidth=1350
+  let enabled=!reduced.matches, timer, frame, last=0, clock=0
   function resize() {
-    const width=Math.min(maxWidth,Math.ceil(canvas.clientWidth*Math.min(window.devicePixelRatio||1,1.65)))
-    if(!width||width===canvas.width)return
-    canvas.width=width;canvas.height=Math.round(width/1.5)
-    ctx.setTransform(width/1920,0,0,canvas.height/1280,width*.1,canvas.height*.1)
+    width=canvas.clientWidth
+    height=canvas.clientHeight
+    if(!width||!height)return
+    const winter=isHoliday()
+    const ratio=Math.min(devicePixelRatio||1,1.6,winter?Math.sqrt(1600000/(width*height)):1350/width)
+    const w=Math.round(width*ratio),h=Math.round(height*ratio)
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+    count=Math.min(flakes.length,Math.ceil(58+width*height/4900))
+    if(winter)ctx.setTransform(w/width,0,0,h/height,0,0)
+    else ctx.setTransform(w/1920,0,0,h/1280,w*.1,h*.1)
   }
   function draw(now) {
     clock+=Math.min(.1,(now-last)*.001)
     last=now
-    ctx.clearRect(-192,-128,1920,1280)
-    if (scene===1 && enabled) {
-      const flagPhoto=chapters[1].img
-      if(flagPhoto.complete && flagPhoto.naturalWidth===1536) {
-        cloth(clock,true)
-        cloth(clock,false)
-      }
-    } else if(enabled) foliage(clock)
-    if(festive())sparkle(clock)
-    if(!enabled)return
-    if(scene===1 || festive())snowfall(clock)
-    // Don't poll at the monitor refresh rate on high refresh displays.
-    timer=setTimeout(()=>{frame=requestAnimationFrame(draw)},34)
+    if(isHoliday())flurry(clock)
+    else {
+      ctx.clearRect(-192,-128,1920,1280)
+      if(scene===1){
+        const flagPhoto=chapters[1].img
+        if(flagPhoto.complete && flagPhoto.naturalWidth===1536){
+          cloth(clock,true)
+          cloth(clock,false)
+        }
+        snowfall(clock)
+      } else foliage(clock)
+    }
+    timer=setTimeout(()=>{frame=requestAnimationFrame(draw)},30)
   }
-  const sizeWatch=new ResizeObserver(()=>{
-    resize()
-    if(!enabled && !canvas.hidden)draw(last)
-  })
+  new ResizeObserver(resize).observe(canvas)
   function sync() {
     clearTimeout(timer);cancelAnimationFrame(frame)
-    const hero=chapters[current()].node
-    const hidden=document.hidden || (!enabled && !festive()) || document.querySelector('dialog[open]') ||
-      world.matches('.moving,.transitioning')
-    if(hidden) {
-      canvas.hidden=true
-      sizeWatch.disconnect()
-      observing=null
-      return
-    }
-    if(scene!==current())prepare(current())
-    if(canvas.parentNode!==hero)hero.appendChild(canvas)
-    canvas.hidden=false
-    if(observing!==hero) {
-      sizeWatch.disconnect()
-      sizeWatch.observe(hero)
-      observing=hero
-    }
+    const winter=isHoliday()
+    canvas.hidden=!!(document.hidden || !enabled || document.querySelector('dialog[open]') ||
+      (!winter && world.matches('.moving,.transitioning')))
+    if(canvas.hidden)return
+    if(!winter && scene!==current())prepare(current())
+    const parent=winter?document.body:chapters[current()].node
+    canvas.className=winter?'flurry':'outdoors'
+    if(canvas.parentNode!==parent)parent.appendChild(canvas)
     resize()
     last=performance.now()
-    // Paint before the canvas can appear over a newly selected building.
     draw(last)
   }
   function setMotion(on) {

@@ -19,14 +19,18 @@ const icon=id=>{
 }
 let active=0,home=false,position=0,destination=0,drag=null,frame=0,last=0
 const current=()=>home?5:active
-const full=new Map()
+const isHoliday=()=>document.documentElement.classList.contains('christmas')
+const winterBounds=[
+ [992,100,952],[1015,139,926],[1024,9,1012],
+ [1024,70,996],[1024,82,980],[1024,30,973]
+]
+function asset(i,small=false){
+ if(isHoliday())return 'winter/'+(small?'thumbs/':'')+i+'.webp'
+ return (small?'thumbs/':'campus')+i+'.webp'
+}
 function loadLarge(i){
- if(full.has(i))return
- const image=new Image()
- full.set(i,image)
- image.onload=()=>{chapters[i].img.src=image.src}
- image.onerror=()=>full.delete(i)
- image.src='campus'+i+'.webp'
+ const img=chapters[i].img
+ if(img.getAttribute('src')!==asset(i))img.src=asset(i)
 }
 function activate(i,overview,source){
  if(i!==current())select(i,true)
@@ -39,7 +43,7 @@ const chapters=stories.map(({org,period,label,year},i)=>{
  building.setAttribute('aria-haspopup','dialog')
  const img=new Image()
  img.width=1536;img.height=1024;img.alt='';img.draggable=false
- img.src=i===0?'campus0.webp':'thumbs/'+i+'.webp'
+ img.src=asset(i,i!==0)
  building.append(img)
  building.onclick=()=>activate(i,false,building)
  const info=make('button','',node,'info')
@@ -66,7 +70,7 @@ function select(i,immediate=false){
  }
  if(reduced.matches||immediate||home)position=destination
  const idx=current(),story=stories[idx]
- if(idx!==0)loadLarge(idx)
+ loadLarge(idx)
  $('.hint').style.visibility=home?'hidden':''
  $('#chapter time').textContent=story.period
  $('#city').textContent=story.setting
@@ -94,22 +98,37 @@ function select(i,immediate=false){
 // Translate each entire building as a rigid unit. No perspective distortion
 // or pointer tracking is applied to any part of its facade.
 function layout(){
- const w=world.clientWidth,h=world.clientHeight,small=w<780
- const hero=Math.min(w*(small?.88:.452),h*(small?.98:1.21))
+ const w=world.clientWidth,h=world.clientHeight
+ if(!w||!h)return
+ const stacked=h/w>.63 || (w<740 && h/w>.44)
+ world.classList.toggle("stacked",stacked)
+ const winter=isHoliday()
  for(const [j,{node}] of chapters.entries()){
   if(node.hidden)continue
+  // Fit the visible roof and snowline, excluding transparent image padding.
+  const [canvasHeight,roof,ground]=winter?winterBounds[j]:[1024,0,1024]
+  const aspect=1536/(ground-roof)
   const theta=(j-position)*Math.PI*.4
-  const depth=home?1:(Math.cos(theta)+1)/2,priority=depth**7
+  const depth=home?1:(Math.cos(theta)+1)/2
+  const priority=depth**10
   const side=Math.sin(theta),far=1-Math.min(1,depth/.655)
-  const x=home?w/2:w*(.5+side*(small?.378-.212*far:.396+.133*far))
-  const width=hero*priority+(1-priority)*Math.min(w*(small?.171+.077*depth:.086+.16*depth),h*(.32+.33*depth))
-  const top=home?h*.5:(small?h*(.11+.10*depth):h*(.117+.452*depth))*(1-priority)+h*(small?.607:.536)*priority
+  const hero=Math.min(w*(home?.92:stacked?.94:.515),h*(stacked&&!home?.71:.91)*aspect)
+  const nearSize=Math.min(w*(stacked?.225:.202),h*(stacked?.21:.425)*aspect)
+  const farSize=Math.min(w*(stacked?.185:.116),h*(stacked?.18:.246)*aspect)
+  const preview=nearSize+(farSize-nearSize)*far
+  const width=preview+(hero-preview)*priority
+  // On tall screens move all four previews above the main building.
+  const x=home?w/2:w*(.5+side*(stacked?.388-.214*far:.397+.253*far))
+  const previewY=stacked?.135:.578-.465*far
+  const heroY=stacked&&!home?.618:.506
+  const y=h*(previewY+(heroY-previewY)*priority)
+  node.style.aspectRatio='1536 / '+canvasHeight
+  if(node.classList.contains("selected"))node.style.setProperty("--info-edge",Math.min(0,Math.max(-30,12-(w-width)/2))+"px")
   node.style.width=width+'px'
   node.style.left=x+'px'
-  node.style.top=top+'px'
+  node.style.top=(y+width*(canvasHeight-roof-ground)/3072)+'px'
   node.style.zIndex=String(Math.round(depth*100))
-  node.style.opacity=String(.28+.37*depth+.35*priority)
-  node.style.setProperty("--depth",node.style.opacity)
+  node.style.opacity=String(.39+.32*depth+.29*priority)
  }
 }
 function run(){
@@ -195,7 +214,7 @@ let returnTo
 function showDetail(i,overview,source){
  const item=stories[i],body=$('.description'),toggle=$('#switchDetail')
  if(source)returnTo=source
- $('#portrait').src='thumbs/'+i+'.webp'
+ $('#portrait').src=asset(i,true)
  $('#eyebrow').textContent=overview?item.type+' overview':i===5?'My workspace':'My experience'
  $('#detailTitle').textContent=item.org
  $('#detail .org').textContent=overview||i===5?item.location:item.period+' · '+item.location
@@ -227,7 +246,7 @@ $('#details').onclick=e=>showDetail(current(),false,e.currentTarget)
 stories.slice(0,5).forEach(({org,role,period},i)=>{
  const b=make('button','',$('#history'))
  const photo=new Image()
- photo.alt='';photo.src='thumbs/'+i+'.webp';b.append(photo)
+ photo.alt='';photo.src=asset(i,true);b.append(photo)
  const text=make('div','',b)
  make('time',period,text);make('strong',org,text);make('span',role,text)
  b.append(icon('next'))
@@ -238,3 +257,9 @@ stories.slice(0,5).forEach(({org,role,period},i)=>{
  }
 })
 select(0,true)
+
+document.addEventListener('seasonchange',()=>{
+ chapters.forEach(({img},i)=>{img.src=asset(i,i!==current())})
+ document.querySelectorAll('#history img').forEach((img,i)=>{img.src=asset(i,true)})
+ layout()
+})
