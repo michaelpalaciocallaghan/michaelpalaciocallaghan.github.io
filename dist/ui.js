@@ -200,7 +200,7 @@ world.addEventListener('wheel',e=>{
  if(t-wheelTime>360&&Math.abs(delta)>4){select(mod(active+Math.sign(delta)));wheelTime=t}
 },{passive:false})
 document.addEventListener('keydown',e=>{
- if(document.querySelector('dialog[open]')||e.metaKey||e.altKey||e.ctrlKey)return
+ if(e.defaultPrevented||document.querySelector('dialog[open]')||e.metaKey||e.altKey||e.ctrlKey)return
  if(e.key==='Escape'&&home)select(active)
  if(['ArrowLeft','ArrowRight'].includes(e.key)){
   e.preventDefault()

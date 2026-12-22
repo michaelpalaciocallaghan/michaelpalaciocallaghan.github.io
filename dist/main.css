@@ -14,10 +14,10 @@ header{height:var(--nav);position:relative;z-index:3}
 .brand{justify-self:start;display:flex;flex-direction:column;align-items:flex-start}
 .brand strong{font:700 clamp(20px,1.55vw,26px)/1.18 Inter,Arial,sans-serif;letter-spacing:-.045em}
 .brand span{font-size:clamp(13px,1vw,16px);color:var(--muted);margin-top:3px;letter-spacing:-.01em}
-nav,.tools,.talk,#details,.date,.step,.hint,#homebase,dialog form button,.primaryLink{display:flex;align-items:center;justify-content:center}
+nav,.tools,.talk,#details,.date,.step,.hint,dialog form button,.primaryLink{display:flex;align-items:center;justify-content:center}
 nav{gap:clamp(24px,2.65vw,50px);font-size:15px;color:var(--muted)}
 nav button{padding:12px 0;position:relative}
-nav button:hover,#journey,.tools button:hover,#homebase:hover,#homebase[aria-pressed=true]{color:var(--accent)}
+nav button:hover,#journey,.tools button:hover{color:var(--accent)}
 #journey{font-weight:600}
 #journey:after{content:"";position:absolute;bottom:3px;height:2px;left:0;right:0;background:currentColor}
 .tools{justify-self:end;gap:9px}
@@ -60,10 +60,8 @@ h1{font:700 clamp(40px,min(6.2svh,4.7vw),74px)/1.09 Inter,Arial,sans-serif;lette
 .step:hover,dialog form button:hover{background:var(--light);color:var(--accent)}
 #prev svg{transform:rotate(180deg)}
 .base{grid-template-columns:1fr min(49vw,790px) 1fr}
-.hint,#homebase{gap:9px;font-size:14px;color:var(--muted);line-height:1.3}
+.hint{gap:9px;font-size:14px;color:var(--muted);line-height:1.3}
 .hint{justify-self:start}
-#homebase{justify-self:end;padding:10px 0;color:var(--ink)}
-#homebase svg{color:var(--accent);width:20px;height:20px}
 .timeline{display:flex;position:relative;justify-content:space-between;align-items:start;isolation:isolate}
 .stop{display:grid;justify-items:center;grid-template-rows:23px auto auto;color:var(--muted);width:20%;font-size:13px;gap:3px}
 .stop strong{font-size:14px;font-weight:500;letter-spacing:-.015em}
@@ -110,7 +108,7 @@ h2,h3{font:700 34px/1.1 Inter,Arial,sans-serif;letter-spacing:-.055em;margin:12p
 @media(max-width:1000px){
  .base{padding:0 3%;grid-template-columns:1fr 55vw 1fr}
  .tools{gap:0}.talk{padding:0 14px;margin-left:4px}
- .hint,#homebase{font-size:13px}
+ .hint{font-size:13px}
  .stop strong{font-size:12px}
 }
 @media(max-width:790px){
@@ -140,7 +138,6 @@ h2,h3{font:700 34px/1.1 Inter,Arial,sans-serif;letter-spacing:-.055em;margin:12p
  .hint{display:none}
  .stop{font-size:11px}
  .stop strong{font-size:clamp(10px,2.85vw,13px);white-space:nowrap}
- #homebase{justify-self:center;font-size:14px}
 }
 @media(max-height:660px) and (min-width:791px){
  :root{--nav:66px}#experience{min-height:443px;grid-template-rows:1fr auto 75px}.caption{padding:0}h1{font-size:34px}.step{height:40px;width:40px}#details{margin-top:10px;height:38px}

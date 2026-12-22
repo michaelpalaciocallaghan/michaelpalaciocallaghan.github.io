@@ -7,14 +7,127 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#d7eaff">
 <link rel="preload" href="display.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="winter/0.webp" as="image"><link rel="icon" href="mp.svg"><link rel="stylesheet" href="main.css?v=21">
+<link rel="preload" href="winter/0.webp" as="image"><link rel="icon" href="mp.svg"><link rel="stylesheet" href="main.css?v=22">
 
-<script defer src="journey.js?v=21"></script><script defer src="ui.js?v=21"></script><script defer src="outdoors.js?v=21"></script>
-<link rel="stylesheet" href="extras.css?v=21"><script defer src="skills.js?v=21"></script>
-<script defer src="visits.js?v=21"></script>
+<script defer src="journey.js?v=22"></script><script defer src="ui.js?v=22"></script><script defer src="outdoors.js?v=22"></script>
+<link rel="stylesheet" href="extras.css?v=22"><script defer src="skills.js?v=22"></script>
+<script defer src="feedback.js?v=22"></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true">
+<!-- The two seasonal versions of each control share one accessible name. -->
+<defs>
+ <linearGradient id="c-red" x2=".25" y2="1"><stop stop-color="#ff7960"/><stop offset=".55" stop-color="#f63249"/><stop offset="1" stop-color="#ba103a"/></linearGradient>
+ <linearGradient id="c-blue" x2=".35" y2="1"><stop stop-color="#6abaff"/><stop offset="1" stop-color="#1e5eea"/></linearGradient>
+ <linearGradient id="c-pine" x2=".35" y2="1"><stop stop-color="#2ec692"/><stop offset="1" stop-color="#00735d"/></linearGradient>
+ <linearGradient id="c-gold" x2=".25" y2="1"><stop stop-color="#fff49a"/><stop offset=".5" stop-color="#ffce3c"/><stop offset="1" stop-color="#ff9823"/></linearGradient>
+ <linearGradient id="c-ice" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c4e7ff"/></linearGradient>
+ <g id="c-holly">
+  <path d="M0 0Q0-6 5-5L8-8 9-4 12-2Q7-2 7 2Z" fill="#149e6d"/>
+  <path d="M1 0Q-3-6-7-4L-11-7-10-3-13 0Q-6 0-6 3Z" fill="#0a785c"/>
+  <g fill="#f02b3c" stroke="#fff2c2" stroke-width=".7"><circle cx="-2.1" cy="0" r="2.8"/><circle cx="3" cy="-.4" r="2.7"/><circle cx=".6" cy="4" r="2.6"/></g>
+ </g>
+ <path id="c-frost" d="M0-5V5M-4-2.5 4 2.5M-4 2.5 4-2.5" stroke="#fff" stroke-width="1.65"/>
+ <path id="c-glint" d="M0-5Q.8-.8 4.7 0 .8.8 0 5-.8.8-4.7 0-.8-.8 0-5" fill="#fffbd5"/>
+ <g id="c-hat">
+  <path fill="url(#c-red)" d="M4 12Q11-3 22 3L29 9Q24 6 24 10Z"/>
+  <g fill="url(#c-ice)" stroke="#9fc8de" stroke-width=".6">
+   <path d="M4 10Q12 6 23 7C26 7 27 12 23 12Q14 11 6 15Q2 15 4 10Z"/>
+   <circle cx="29" cy="9" r="2.8"/>
+  </g>
+ </g>
+ <g id="c-plus"><path d="M16 8v16M8 16h16" stroke="#fff" stroke-width="2.8"/></g>
+ <g id="w-plus"><use href="#c-plus"/><use href="#c-holly" transform="translate(25 5) rotate(32) scale(.62)"/></g>
+ <g id="c-up">
+  <path d="M9 14C13 12 15 8 16 4Q17 1 20 4C22 6 20 10 19 12H26Q30 12 29 17L26 25Q25 28 21 28H14L9 26Z" fill="url(#c-blue)" stroke="#215acb" stroke-width="1"/>
+  <rect x="2" y="13" width="6.5" height="15" rx="2.2" fill="#2252bb"/><circle cx="5.2" cy="24.7" r="1" fill="#d6f0ff"/>
+ </g>
+ <g id="c-down"><use href="#c-up" transform="translate(0 32) scale(1 -1)"/></g>
+ <g id="c-mitten">
+  <path d="M8 14Q15 11 15 5C16 .7 22 2.4 21 8L20 11Q30 9 30 17C30 24 27 28 20 28Q13 28 8 25Z" fill="currentColor" stroke="#531332" stroke-opacity=".25" stroke-width="1.4"/>
+  <path d="M12 14Q17 11 17 6" stroke="#ffffff95" stroke-width="1.6" fill="none"/>
+  <use href="#c-frost" transform="translate(20.5 19)"/>
+  <rect x="2" y="11.5" width="8.5" height="17" rx="3.4" fill="url(#c-ice)" stroke="#92b6d5" stroke-width="1"/>
+ </g>
+ <g id="w-up" color="#e72b40"><use href="#c-mitten"/></g>
+ <g id="w-down" color="#078764"><use href="#c-mitten" transform="translate(0 32) scale(1 -1)"/></g>
+ <g id="c-heart">
+  <path fill="url(#c-red)" d="M16 29C11 25 2 19 2 11.8 2 4 11 1 16 8 21 1 30 4 30 11.8 30 19 21 25 16 29Z"/>
+  <path stroke="#ffcad4" stroke-width="2" fill="none" d="M6.3 12Q6.5 9 10 8.5"/>
+ </g>
+ <g id="w-heart">
+  <use href="#c-heart"/><path fill="url(#c-ice)" stroke="#abccdf" stroke-width=".6" d="M2 12Q1 4 10 4L16 7Q21 1 28 6L30 11Q27 13 25 9Q21 7 20 11T15 11L11 8Q7 7 6 12T2 12Z"/>
+  <use href="#c-holly" transform="translate(23 7) rotate(25) scale(.7)"/>
+ </g>
+ <g id="c-star">
+  <path fill="url(#c-gold)" stroke="#e18a14" stroke-width="1.15" d="m16 2 4.5 8.6 9.5 1.6-6.9 7 1.7 9.6L16 24.3 7.2 29l1.6-9.8L2 12.3l9.6-1.7Z"/>
+  <path fill="#fff2a0" d="m16 6-3 7-7 1 7 1 3 6Z"/>
+ </g>
+ <g id="w-star"><use href="#c-star"/><use href="#c-frost" transform="translate(16 16.5) scale(1.22)"/><use href="#c-glint" transform="translate(25 6) scale(.74)"/></g>
+ <g id="c-smile">
+  <circle cx="16" cy="16" r="13.5" fill="url(#c-gold)" stroke="#ef9c1d" stroke-width="1"/>
+  <path d="M8 15q3-5 5 0m6 0q2-5 5 0" fill="none" stroke="#5d3617" stroke-width="2.3"/>
+  <path d="M9 19h14Q16 32 9 19Z" fill="#592b30"/><path d="M12 23Q16 20 20 23Q16 28 12 23" fill="#f26a70"/>
+ </g>
+ <g id="w-smile"><use href="#c-smile" transform="translate(1 5) scale(.9)"/><use href="#c-hat"/></g>
+ <g id="c-fire">
+  <path d="M14 1Q24 6 22 15Q25 13 26 10C33 23 24 30 16 30S.5 22 6 11L9 16Q16 10 14 1" fill="url(#c-red)"/>
+  <path fill="url(#c-gold)" d="M17 12C19 19 24 20 21 26Q16 33 11 26C8 21 14 20 17 12"/>
+ </g>
+ <g id="w-fire">
+  <use href="#c-fire" transform="translate(2 -1) scale(.85)"/>
+  <path stroke="#964623" stroke-width="4" d="m4 24 24 5M4 29l24-5"/>
+  <circle cx="4" cy="29" r="2" fill="#ffd58d"/><circle cx="28" cy="24" r="2" fill="#ffd58d"/>
+  <use href="#c-glint" transform="translate(24 6) scale(.77)"/>
+ </g>
+ <g id="c-cheer">
+  <path d="M3 29 9 10 22 23Z" fill="url(#c-gold)" stroke="#f8a01b" stroke-width="1.2"/>
+  <path d="m6 20 5 6m-3-12 9 10" stroke="#ed486f" stroke-width="3"/>
+  <path d="M15 12Q22 8 18 3M21 17Q28 11 29 17" stroke="#9354e0" stroke-width="2.6" fill="none"/>
+  <circle cx="9" cy="5" r="2" fill="#f43c62"/><circle cx="26" cy="7" r="2.4" fill="#1496fa"/><circle cx="27" cy="24" r="2" fill="#16bd93"/>
+ </g>
+ <g id="w-cheer">
+  <rect x="4" y="13" width="24" height="16" rx="3" fill="url(#c-red)"/>
+  <rect x="2" y="9" width="28" height="7" rx="2" fill="url(#c-pine)"/>
+  <path fill="none" stroke="#ffc035" stroke-width="2.8" d="M16 10C2 10 7-4 16 10C25-4 30 10 16 10"/>
+  <path d="M16 10v19" stroke="#ffe27c" stroke-width="4"/>
+  <use href="#c-glint" transform="translate(23 21) scale(.7)"/>
+ </g>
+ <g id="c-rocket">
+  <path fill="url(#c-red)" d="M13 11Q5 9 2 18l9 1 2 11Q22 26 20 19Z"/>
+  <path fill="url(#c-blue)" d="M8 18Q15 2 30 2Q30 17 14 24Z"/>
+  <circle cx="21" cy="11" r="4.2" fill="#fff"/><circle cx="21" cy="11" r="2.6" fill="#1759ad"/>
+  <path d="m8 22 3 3-9 5Z" fill="url(#c-gold)"/>
+ </g>
+ <g id="w-rocket">
+  <use href="#c-rocket"/>
+  <path fill="url(#c-pine)" d="M8 18Q15 2 30 2Q30 17 14 24Z"/>
+  <path stroke="#fff" stroke-width="3" d="m12 13 7 7"/>
+  <use href="#c-glint" transform="translate(21 11)"/>
+ </g>
+ <g id="c-eye">
+  <path d="M2 16Q16 -4 30 16Q16 36 2 16Z" fill="url(#c-ice)" stroke="#3974c5" stroke-width="2.3"/>
+  <circle cx="16" cy="16" r="6.6" fill="url(#c-blue)"/><circle cx="16" cy="16" r="3.6" fill="#143973"/><circle cx="18" cy="14" r="1.8" fill="white"/>
+ </g>
+ <g id="w-eye">
+  <use href="#c-eye" transform="translate(0 2)"/>
+  <path d="M2 18Q16-3 30 18" fill="none" stroke="#128264" stroke-width="3"/>
+  <use href="#c-holly" transform="translate(21 8) rotate(22) scale(.77)"/>
+ </g>
+ <g id="c-home">
+  <path d="M5 13 16 4 27 13 27 27Q27 29 25 29H7Q5 29 5 27Z" fill="url(#c-blue)"/>
+  <path d="M2 15 16 3 30 15" stroke="#1554c2" stroke-width="3.5" fill="none"/>
+  <rect x="12" y="18" width="8" height="11" rx="2" fill="url(#c-ice)"/>
+ </g>
+ <g id="w-home">
+  <path d="M6 13 16 4 26 13V28H6Z" fill="#b55b34"/><path fill="#a24531" d="M21 5h5v9h-5z"/>
+  <path d="M3 15 16 4 29 15" stroke="#c22638" stroke-width="5" fill="none"/>
+  <path d="M2 14 16 3 30 14M3 29H29" stroke="#c8e6ff" stroke-width="3.8" fill="none"/>
+  <path d="M2 13 16 2 30 13M3 28H29" stroke="white" stroke-width="2.4" fill="none"/>
+  <path d="M10 28V17H17V28M20 17h4v5h-4Z" fill="#ffc854"/><path d="M13 18v9" stroke="#fff5b6" stroke-width="1.8"/>
+  <path d="m25 16-5 7h2l-4 5h14l-4-5h2Z" fill="url(#c-pine)"/>
+ </g>
+</defs>
 <symbol id="tree" viewBox="0 0 24 24"><path d="M12 2 6.7 9H9L4 15h3L3 20h18l-4-5h3l-5-6h2.3L12 2Zm0 18v2"/></symbol>
 <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5v14M16 5v14"/></symbol>
@@ -74,13 +187,15 @@
     </div>
     <div class="hint"><svg><use href="#drag"/></svg><span>Drag to rotate</span></div></div>
   <div class="timeline" role="group" aria-label="Career timeline"></div>
-  <div class="locality"><button id="homebase" title="Home in Austin, Texas"><svg><use href="#house"/></svg><span>Home in Austin, Texas</span></button>
-    <div class="visits" role="status">
-     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg>
-     <span>Counting visits…</span>
-    </div>
-   </div>
  </div>
+ <aside class="feedback" aria-label="Portfolio reactions and navigation">
+  <button id="react-toggle" aria-label="Add a reaction" title="Add a reaction" aria-expanded="false" aria-controls="react-picker" aria-haspopup="dialog"></button>
+  <div id="react-picker" role="dialog" aria-label="Choose a reaction" hidden></div>
+  <div id="reaction-list" role="group" aria-label="Reactions" hidden></div>
+  <div class="visits" role="status"><span>…</span></div>
+  <button id="homebase" title="Home in Austin, Texas"><span class="sr-text">Home in Austin, Texas</span></button>
+  <div class="sr-text" id="reaction-message" role="status"></div>
+ </aside>
 </section>
 </main>
 <dialog id="detail" aria-labelledby="detailTitle" aria-describedby="eyebrow">
