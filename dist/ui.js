@@ -24,6 +24,10 @@ const winterBounds=[
  [992,100,952],[1015,139,926],[1024,9,1012],
  [1024,70,996],[1024,82,980],[1024,30,973]
 ]
+const regularBounds=[
+ [1024,146,962],[1024,155,916],[1024,16,972],
+ [1024,83,942],[1024,102,944],[1024,59,915]
+]
 function asset(i,small=false){
  if(isHoliday())return 'winter/'+(small?'thumbs/':'')+i+'.webp'
  return (small?'thumbs/':'campus')+i+'.webp'
@@ -106,8 +110,10 @@ function layout(){
  for(const [j,{node}] of chapters.entries()){
   if(node.hidden)continue
   // Fit the visible roof and snowline, excluding transparent image padding.
-  const [canvasHeight,roof,ground]=winter?winterBounds[j]:[1024,0,1024]
-  const aspect=1536/(ground-roof)
+  const [canvasHeight,roof,ground]=winter?winterBounds[j]:regularBounds[j]
+  // Both seasons share the same footprint. Only transparent margins differ.
+  const [,top,bottom]=winterBounds[j]
+  const aspect=1536/(bottom-top)
   const theta=(j-position)*Math.PI*.4
   const depth=home?1:(Math.cos(theta)+1)/2
   const priority=depth**10
@@ -123,7 +129,16 @@ function layout(){
   const heroY=stacked&&!home?.618:.506
   const y=h*(previewY+(heroY-previewY)*priority)
   node.style.aspectRatio='1536 / '+canvasHeight
-  if(node.classList.contains("selected"))node.style.setProperty("--info-edge",Math.min(0,Math.max(-30,12-(w-width)/2))+"px")
+  if(node.classList.contains('selected')&&!home){
+   // Allow space for the circle and focus ring even with a tall alpha margin.
+   const margin=(w-width)/2
+   const roofY=y-width*(ground-roof)/3072
+   const buttonY=Math.max(stacked?h*.245+6:10,roofY-(stacked?10:16))
+   const origin=y-width*(ground+roof)/3072
+   node.style.setProperty('--info-y',(buttonY-origin)+'px')
+   const outside=Math.min(stacked?30:width*.045,Math.max(0,margin-11))
+   node.style.setProperty('--info-x',-outside+'px')
+  }
   node.style.width=width+'px'
   node.style.left=x+'px'
   node.style.top=(y+width*(canvasHeight-roof-ground)/3072)+'px'

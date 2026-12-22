@@ -163,6 +163,152 @@
     patch(0,1,0,1,folds)
   }
 
+  // Anchors in 512px artwork coordinates. Keep all masonry and signage still.
+  const festiveScenes=[
+    {
+      strings:[[46,55,227,85,21],[226,67,358,68,18,-22],[376,109,502,130,16],[208,206,294,202,11,5],[304,202,377,209,9,4]],
+      windows:[[122,171,16],[183,171,15],[287,158,26],[335,239,13],[117,245,18]],
+      trees:[[423,189,83,24]],boughs:[[47,141],[77,244],[472,200]]
+    },{
+      strings:[[69,111,273,61,24],[275,60,329,96,6],[152,193,208,190,8,7],[213,189,269,193,8,6]],
+      windows:[[122,117,6],[151,111,7],[183,125,8],[229,97,9],[251,112,6],[208,227,15],[55,231,10]],
+      trees:[[381,166,99,31]],boughs:[[489,215],[26,237]]
+    },{
+      strings:[[16,129,95,14,15],[97,11,477,66,42,-2],[99,156,474,181,49],[235,235,331,239,13,2]],
+      windows:[[175,205,16],[242,210,15],[262,268,20],[411,126,10],[344,70,13]],
+      trees:[[454,178,121,35]],boughs:[[90,201],[59,278],[428,239]]
+    },{
+      strings:[[43,95,88,90,7],[137,94,333,66,25],[338,48,451,31,15],[133,201,328,193,24],[181,207,226,207,8,8],[234,207,283,203,8,8]],
+      windows:[[204,233,16],[256,236,17],[218,280,13],[194,273,7],[301,272,8],[205,116,10],[382,223,10]],
+      trees:[[415,198,97,29]],boughs:[[35,251],[112,246],[353,250]]
+    },{
+      strings:[[4,148,74,38,15],[75,37,155,54,11],[196,39,312,67,15],[410,85,494,106,10],[195,220,263,218,9,5],[270,220,335,220,9,5]],
+      windows:[[228,128,7],[271,133,7],[333,143,7],[363,152,7],[263,174,16],[247,266,14],[116,257,15]],
+      trees:[[405,183,106,32],[188,233,39,12],[353,244,30,9]],boughs:[[45,163],[88,183],[462,175]]
+    },{
+      strings:[[78,169,284,169,25],[139,116,185,76,9],[187,75,229,114,8],[243,126,314,57,11],[315,57,383,124,10],[375,183,499,183,15]],
+      windows:[[184,135,17],[314,133,21],[132,213,15],[312,215,15],[197,199,8],[258,199,8],[378,204,7],[486,205,7]],
+      trees:[[70,16,229,54],[357,164,78,21]],boughs:[[65,45],[31,138],[328,223]]
+    }
+  ]
+  const bulb=document.createElement('canvas')
+  bulb.width=bulb.height=64
+  const lamp=bulb.getContext('2d')
+  const halo=lamp.createRadialGradient(32,32,0,32,32,32)
+  for(const [pos,color] of [[0,'#fffed5'],[.14,'#fff4a4da'],[.39,'#ffb33086'],[1,'#ff991000']])halo.addColorStop(pos,color)
+  lamp.fillStyle=halo
+  lamp.fillRect(0,0,64,64)
+
+  const lights=festiveScenes.map((site,i)=>{
+    const layer=document.createElement('canvas')
+    layer.className='illuminations'
+    layer.setAttribute('aria-hidden','true')
+    chapters[i].building.append(layer)
+    const bulbs=[]
+    for(const [x,y,x2,y2,n,bend=0] of site.strings){
+      for(let j=0;j<=n;j++){
+        const u=j/n
+        bulbs.push([x+(x2-x)*u,y+(y2-y)*u+4*bend*u*(1-u),4.7])
+      }
+    }
+    for(const [x,y,h,r] of site.trees){
+      for(let j=1;j<h*.41;j++){
+        const u=j/(h*.41)
+        bulbs.push([x+sin(j*2.4)*r*u,y+u*h,4+1.5*sin(j)])
+      }
+    }
+    return {layer,c:layer.getContext('2d'),bulbs,site}
+  })
+
+  // Reuse the Vermont flag's own artwork, pinning its hoist to the pole.
+  // A notch in the image removes the original flag only while it is moving.
+  function flags(c,img,t){
+    const phase=t*3.5+.55*sin(1.5*t)
+    c.save()
+    c.scale(1/3,1/3)
+    const ratio=img.naturalWidth/1536
+    for(let x=1296;x<1420;x+=2){
+      const u=(x-1296)/124
+      const dy=u*(10*sin(phase-5.4*u)+4*sin(phase*1.8-8*u))
+      const yMax=300+(x-1296)*.9
+      const height=Math.min(346,yMax)-182
+      c.drawImage(img,x*ratio,182*ratio,2*ratio,height*ratio,x,182+dy,2.2,height)
+    }
+    // The US flag overlaps the stonework. Keep its silhouette and animate
+    // the fabric and light inside its outline so the wall never ripples.
+    c.beginPath()
+    c.moveTo(1199,200);c.lineTo(1281,260);c.lineTo(1273,334)
+    c.quadraticCurveTo(1231,296,1199,299);c.closePath();c.clip()
+    for(let x=1199;x<1282;x+=2){
+      const u=(x-1199)/83
+      const wave=sin(phase-6*u)
+      c.drawImage(img,x*ratio,190*ratio,2*ratio,152*ratio,x,190+u*wave*4,2.3,152)
+      c.globalAlpha=Math.abs(wave)*.24
+      c.fillStyle=wave>0?'#fff4db':'#191427'
+      c.fillRect(x,190,2,152)
+      c.globalAlpha=1
+    }
+    c.restore()
+  }
+
+  function updateLayers(on){
+    for(const [i,{layer,c}] of lights.entries()){
+      const {img,node}=chapters[i]
+      const visible=on&&!!c&&!node.hidden
+      layer.hidden=!visible
+      img.classList.remove('flying')
+      if(!visible)continue
+      const w=Math.max(1,Math.min(1280,Math.ceil(node.clientWidth*Math.min(1.5,devicePixelRatio))))
+      const h=Math.round(w*winterBounds[i][0]/1536)
+      if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
+      c.setTransform(w/512,0,0,h*3/winterBounds[i][0],0,0)
+    }
+  }
+  function illuminate(t){
+    for(const [i,{layer,c,bulbs,site}] of lights.entries()){
+      if(layer.hidden)continue
+      const {img}=chapters[i]
+      c.clearRect(0,0,512,342)
+      if(!img.complete||!img.naturalWidth)continue
+      if(i===1){
+        if(!img.classList.contains('flying'))img.classList.add('flying')
+        flags(c,img,t)
+      }
+      const hero=current()===i
+      const strength=hero?1:.68
+      for(const [x,y,r] of site.windows){
+        c.globalAlpha=strength*(.18+.39*(.5+.5*sin(t*.94+x*1.9+y)))
+        c.drawImage(bulb,x-r,y-r,2*r,2*r)
+      }
+      let n=0
+      for(const [x,y,r] of bulbs){
+        const flash=Math.pow(.5+.5*sin(t*2.5+n++*.77+i),4)
+        c.globalAlpha=strength*(.17+.82*flash)
+        c.drawImage(bulb,x-r,y-r,2*r,2*r)
+      }
+      if(hero){
+        for(const [x,y] of site.trees){
+          const r=7+3*sin(t*2.2+y)
+          c.globalAlpha=.85
+          c.drawImage(bulb,x-r,y-r,2*r,2*r)
+        }
+        // Wind shakes loose powder from different clusters of branches.
+        c.fillStyle='#fff'
+        for(const [x,y] of site.boughs){
+          for(let k=0;k<18;k++){
+            const p=(t*.19+x*.14+k*.016)%1
+            if(p>.5)continue
+            c.globalAlpha=.74*sin(p*tau)
+            const px=x+sin(k*111)*13+p*(56+28*wind(t)+k*2)
+            const py=y+cos(k*24)*15+130*p*p+5*sin(t*3+k)
+            c.beginPath();c.arc(px,py,.5+(k%4)*.21,0,tau);c.fill()
+          }
+        }
+      }
+      c.globalAlpha=1
+    }
+  }
+
   // One low-resolution particle layer, independent of carousel motion.
   const flakes=Array.from({length:420},()=>{
     const d=Math.random()**2
@@ -201,7 +347,7 @@
   function draw(now) {
     clock+=Math.min(.1,(now-last)*.001)
     last=now
-    if(isHoliday())flurry(clock)
+    if(isHoliday()){flurry(clock);illuminate(clock)}
     else {
       ctx.clearRect(-192,-128,1920,1280)
       if(scene===1){
@@ -216,11 +362,13 @@
     timer=setTimeout(()=>{frame=requestAnimationFrame(draw)},30)
   }
   new ResizeObserver(resize).observe(canvas)
+  new ResizeObserver(()=>{if(isHoliday())sync()}).observe(world)
   function sync() {
     clearTimeout(timer);cancelAnimationFrame(frame)
     const winter=isHoliday()
     canvas.hidden=!!(document.hidden || !enabled || document.querySelector('dialog[open]') ||
       (!winter && world.matches('.moving,.transitioning')))
+    updateLayers(winter&&!canvas.hidden&&!world.matches('.moving,.transitioning'))
     if(canvas.hidden)return
     if(!winter && scene!==current())prepare(current())
     const parent=winter?document.body:chapters[current()].node

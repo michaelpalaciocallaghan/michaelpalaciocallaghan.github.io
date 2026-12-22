@@ -7,10 +7,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#d7eaff">
 <link rel="preload" href="display.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="winter/0.webp" as="image"><link rel="icon" href="mp.svg"><link rel="stylesheet" href="main.css?v=20">
+<link rel="preload" href="winter/0.webp" as="image"><link rel="icon" href="mp.svg"><link rel="stylesheet" href="main.css?v=21">
 
-<script defer src="journey.js?v=20"></script><script defer src="ui.js?v=20"></script><script defer src="outdoors.js?v=20"></script>
-<link rel="stylesheet" href="extras.css?v=20"><script defer src="skills.js?v=20"></script>
+<script defer src="journey.js?v=21"></script><script defer src="ui.js?v=21"></script><script defer src="outdoors.js?v=21"></script>
+<link rel="stylesheet" href="extras.css?v=21"><script defer src="skills.js?v=21"></script>
+<script defer src="visits.js?v=21"></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true">
@@ -62,9 +63,23 @@
   <button class="step" id="nextPlace" aria-label="Next location"><svg><use href="#next"/></svg></button>
  </div>
  <div class="base">
-  <div class="hint"><svg><use href="#drag"/></svg><span>Drag to rotate</span></div>
+  <div class="welcome">
+    <div class="greeting">
+     <svg viewBox="0 0 38 34" aria-hidden="true">
+      <path fill="#157465" stroke="none" d="M18 22C11 24 12 19 5 20 8 15 4 14 1 11 9 12 8 9 11 7 11 13 19 10 18 22Z"/>
+      <path fill="#2c9474" stroke="none" d="M20 22Q16 12 22 9L24 4Q26 6 34 2Q31 9 36 12Q30 12 30 18Q24 16 20 22Z"/>
+      <path stroke="#aeecbb" stroke-width="1.15" d="M7 14 18 22 30 8"/>
+      <g fill="#d8243b" stroke="#fff7db" stroke-width=".8"><circle cx="15" cy="24" r="4"/><circle cx="23" cy="23" r="4.5"/><circle cx="20" cy="29" r="3.6"/></g>
+     </svg>Merry Christmas!
+    </div>
+    <div class="hint"><svg><use href="#drag"/></svg><span>Drag to rotate</span></div></div>
   <div class="timeline" role="group" aria-label="Career timeline"></div>
-  <button id="homebase" title="Home in Austin, Texas"><svg><use href="#house"/></svg><span>Home in Austin, Texas</span></button>
+  <div class="locality"><button id="homebase" title="Home in Austin, Texas"><svg><use href="#house"/></svg><span>Home in Austin, Texas</span></button>
+    <div class="visits" role="status">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg>
+     <span>Counting visits…</span>
+    </div>
+   </div>
  </div>
 </section>
 </main>

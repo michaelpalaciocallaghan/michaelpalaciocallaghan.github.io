@@ -88,12 +88,8 @@
     #07162e url('winter/dark.webp') center / cover no-repeat;
 }
 .flurry{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
-.christmas .selected .facade img{filter:drop-shadow(0 0 9px #f4fbffb0) drop-shadow(0 7px 13px #13529669)}
-.christmas.night .selected .facade img{filter:drop-shadow(0 0 14px #93c9ff78) drop-shadow(0 9px 13px #031b42bc)}
 .christmas .world:is(.transitioning,.moving) .facade img{filter:none}
-.christmas .building.selected:before{background:radial-gradient(ellipse,#19365e85,#2c60ac4d 44%,transparent 70%);height:12%}
 .christmas .world .selected .facade:after{display:none}
-.christmas .info{top:6%;right:-4%}
 .christmas .step{background:color-mix(in srgb,var(--card) 64%,transparent)}
 .christmas #chapter,.christmas .base{text-shadow:0 1px 6px #ffffffb0}
 .christmas.night #chapter,.christmas.night .base{text-shadow:0 1px 6px #031333bf}
@@ -122,7 +118,6 @@
   :root{--nav:110px}
   header{grid-template-rows:64px 44px}
   #experience{grid-template-rows:minmax(0,1fr) auto 124px}
-  .christmas .info{right:0;top:2%}
   .caption{padding:0}
 }
 @media(min-width:366px) and (max-width:400px){
@@ -146,9 +141,6 @@
   .base{gap:3px}
 }
 @media print{.flurry{display:none}}
-.world.stacked .info{right:0;top:1%}
-.christmas .world.stacked .building:nth-child(4) .info{top:1%;right:var(--info-edge,0)}
-.christmas.night .building:not(.selected) img{filter:brightness(1.16)}
 .christmas.night .step{border-color:#cee4ff5e}
 @media(max-width:365px){
   .brand{gap:0}
@@ -185,4 +177,73 @@
   .hint{display:none}.stop,.stop strong{font-size:11px;gap:0;line-height:1.24}
   .stop{grid-template-rows:21px auto auto}
   .christmas #homebase,#homebase{justify-self:end;font-size:12px;padding:7px 12px}
+}
+
+/* Set the position from the visible artwork, not from the transparent border. */
+.world .building .info{top:var(--info-y,10px);right:var(--info-x,0)}
+.christmas .world .building::before,.christmas .world .facade::after{content:none}
+:root.christmas body .world .building .facade img{filter:none}
+.welcome,.locality{display:grid;gap:5px;align-content:center}
+.welcome{justify-items:start}.locality{justify-items:end}
+.greeting{display:none;align-items:center;gap:6px;color:#8e1934;font:italic bold clamp(18px,1.56vw,27px)/1.22 Georgia,serif;letter-spacing:-.035em;white-space:nowrap}
+.greeting svg{width:1.28em;height:1.2em}
+.christmas .greeting{display:flex}
+.night .greeting{color:#ffe2a3}
+.christmas .welcome .hint{font-size:13px;padding:3px 10px;gap:6px;background:transparent;backdrop-filter:none}
+.visits{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:13px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums;padding:0 10px}
+.visits svg{width:17px;height:17px}
+.locality #homebase{padding-block:6px}
+@media(min-width:791px){
+ .base{padding-inline:clamp(22px,5vw,102px)}
+ .christmas .welcome,.christmas .locality{background:color-mix(in srgb,#e7f3ff 64%,transparent);border-radius:18px;padding:6px 12px;backdrop-filter:blur(9px)}
+ .christmas.night .welcome,.christmas.night .locality{background:#081a36a8}
+ .welcome{justify-self:start}.locality{justify-self:end}
+ .christmas .locality #homebase,.christmas .welcome .hint{background:transparent;padding:1px 0;backdrop-filter:none}
+ .christmas .locality #homebase:hover{color:var(--accent)}
+ .christmas .locality .visits{padding:0}
+ .welcome:has(.hint[style*="hidden"]) .hint{display:none}
+}
+@media(min-width:791px) and (max-width:1050px){
+ .base{padding-inline:2%}
+ .christmas .welcome,.christmas .locality{padding:6px 8px}
+ .greeting{font-size:17px}
+}
+@media(max-width:790px){
+ .base{grid-template-columns:1fr 1fr;grid-template-rows:auto 48px;gap:5px 0;padding:0 3%}
+ .timeline{grid-column:1/-1;grid-row:1}
+ .welcome{grid-row:2;grid-column:1}
+ .locality{display:contents}
+ #homebase,.christmas #homebase{grid-column:1;grid-row:2;justify-self:start;font-size:13px;padding:6px 8px;gap:6px}
+ .visits{grid-column:2;grid-row:2;padding:0;font-size:12px;gap:4px}
+ .christmas .base{grid-template-columns:1fr auto 1fr}
+ .christmas .timeline{grid-column:1/-1}
+ .christmas #homebase{grid-column:2;justify-self:center}
+ .christmas .visits{grid-column:3}
+ .greeting{font-size:clamp(15px,3.6vw,20px);gap:3px}
+}
+@media(max-width:580px){
+ .christmas #homebase span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ .christmas #homebase{width:38px;height:38px}
+ .christmas .base{grid-template-columns:1.2fr auto 1fr}
+ .greeting svg{width:19px}
+}
+@media(max-width:365px){
+ .greeting svg{display:none}
+ .greeting{font-size:14px}
+ .visits{font-size:11px}
+}
+@media(orientation:landscape) and (min-width:568px) and (max-height:550px){
+ .base,.christmas .base{grid-template-columns:auto 1fr auto;grid-template-rows:auto;gap:5px;padding:0 2%}
+ .welcome,.locality,.christmas .welcome,.christmas .locality{display:grid;grid-row:1;padding:2px 5px;gap:2px}
+ .welcome{grid-column:1}.locality{grid-column:3}
+ .timeline,.christmas .timeline{grid-column:2}
+ .greeting{font-size:14px}.greeting svg{display:none}
+ .locality #homebase,.christmas .locality #homebase,.locality .visits,.christmas .locality .visits{grid-area:auto;width:auto;height:auto;padding:1px 6px;font-size:11px;gap:3px;justify-self:end}
+ .locality #homebase svg,.locality .visits svg{width:14px;height:14px}
+ .stop strong,.stop{font-size:10px}
+}
+.illuminations{pointer-events:none;display:block;position:absolute;inset:0;width:100%;height:100%}
+:root:not(.christmas) .illuminations,.world:is(.moving,.transitioning) .illuminations{display:none}
+.christmas .world:not(.moving,.transitioning) img.flying{
+  clip-path:polygon(0 0,84.375% 0,84.375% 29.56%,100% 50.84%,100% 100%,0 100%)
 }
