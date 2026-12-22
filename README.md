@@ -22,3 +22,4 @@ Visit http://127.0.0.1:8000/ and press Ctrl+C in the terminal when finished. On 
 ## Quick checks
 
 Run `npm run build` with Node.js installed for optional JavaScript syntax checks. The command requires no dependencies. Use the arrow keys or timeline to change locations. Champlain has autumn leaves, Vermont has snow and waving flags, and the other scenes have summer foliage. The pause button controls the outdoor effects. Reduced motion starts with effects off. Clicking the building opens personal experience and the round information button opens the organization overview.
+"# Michael-Palacio-Portfolio" 
