@@ -380,6 +380,7 @@
   }
   function setMotion(on) {
     enabled=on
+    document.documentElement.classList.toggle("paused",!on)
     button.title=on?'Pause outdoor effects':'Play outdoor effects'
     button.setAttribute('aria-label',button.title)
     button.querySelector('use').setAttribute('href',on?'#pause':'#play')

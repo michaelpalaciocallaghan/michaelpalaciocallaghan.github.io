@@ -11,9 +11,6 @@
     ['up','Thumbs up'],['down','Thumbs down'],['heart','Heart'],['star','Star'],
     ['smile','Smile'],['fire','Fire'],['cheer','Celebrate'],['rocket','Rocket']
   ]
-  const host=location.hostname
-  const shared=location.protocol==='https:'&&!host.endsWith('.chatgpt.site')&&
-    !['localhost','127.0.0.1','[::1]'].includes(host)
   const short=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:0})
   const full=new Intl.NumberFormat('en-US')
   const compact=n=>n<1000?String(n):short.format(n)
@@ -53,45 +50,6 @@
   visits.prepend(glyph('eye'))
   dock.querySelector('#homebase').prepend(glyph('home'))
 
-  // Anonymous counters use separate keys for page loads and each reaction.
-  // Reading a reaction must never itself count as a vote.
-  async function counter(key,readOnly=false){
-    const controller=new AbortController()
-    const timeout=setTimeout(()=>controller.abort(),4500)
-    try {
-      const url='https://counterapi.com/api/'+encodeURIComponent(host)+'/view/'+key
-      const res=await fetch(url+(readOnly?'?readOnly=true':''),{
-        credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',
-        signal:controller.signal,keepalive:!readOnly
-      })
-      if(res.ok){
-        const {value}=await res.json()
-        if(Number.isSafeInteger(value)&&value>=(readOnly?0:1))return value
-      }
-    } catch {} finally {clearTimeout(timeout)}
-    // Don't retry an uncertain increment. It may already have reached the server.
-    return null
-  }
-  function read(key){
-    try{
-      const n=Number(localStorage.getItem(key))
-      if(Number.isSafeInteger(n)&&n>0)return n
-    }catch{}
-    return 0
-  }
-  function write(key,n){try{localStorage.setItem(key,String(n))}catch{}}
-  async function visit(){
-    const key='mp.browserViews'
-    const local=read(key)+1
-    write(key,local)
-    const total=shared?await counter('mp-portfolio'):null
-    const n=total??local
-    visits.querySelector('span').textContent=compact(n)
-    visits.title=full.format(n)+(total===null?' local':'')+(n===1?' visit':' visits')+
-      (total===null?' in this browser':' since the counter was added')
-    visits.setAttribute('aria-label',visits.title)
-  }
-
   function setPicker(open,returnFocus=false){
     picker.hidden=!open
     toggle.setAttribute('aria-expanded',String(open))
@@ -129,9 +87,49 @@
       ],{duration:310,easing:'ease-out'})
     }
   }
-  function reaction([key,name]){
-    const id='mp.reaction.'+key
-    const apiKey='mp-reaction-'+key
+  // Each click gets an independent receipt. Only the server owns the totals.
+  const endpoint=dock.dataset.counts
+  const note=dock.querySelector('#sync-note')
+  const keys=['visit',...options.map(([k])=>k)]
+  const rows=new Map()
+  let totals=null,reading=false,sending=false,revision=0,timer,notice
+  const outbox='mp.unsent.v23'
+  const queue=[]
+  function storeQueue(){
+    try{sessionStorage.setItem(outbox,JSON.stringify(queue))}catch{}
+  }
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(outbox)||'[]')
+    for(const item of saved){
+      if(item&&keys.includes(item.kind)&&typeof item.id==='string'&&Date.now()-item.created<43200000)queue.push(item)
+    }
+  }catch{}
+  function showNote(text,temporary=false){
+    clearTimeout(notice)
+    note.textContent=text
+    note.hidden=!text
+    if(temporary)notice=setTimeout(()=>showNote(''),3600)
+  }
+  function render(){
+    const n=totals?.visit
+    visits.querySelector('span').textContent=n===undefined?'…':compact(n)
+    visits.title=n===undefined?'Connecting to visit totals':full.format(n)+(n===1?' visit':' visits')
+    visits.setAttribute('aria-label',visits.title)
+    const pending=Object.create(null)
+    for(const item of queue)pending[item.kind]=(pending[item.kind]||0)+1
+    let visible=false
+    for(const [key,{name,row,label}] of rows){
+      const count=(totals?.[key]||0)+(pending[key]||0)
+      row.hidden=count===0
+      if(count)visible=true
+      label.textContent=compact(count)
+      row.title=name+' · '+full.format(count)+(pending[key]?' · saving':'')+'. Add one more'
+      row.setAttribute('aria-label',row.title)
+      row.classList.toggle('saving',!!pending[key])
+    }
+    list.hidden=!visible
+  }
+  for(const [key,name] of options){
     const choice=document.createElement('button')
     choice.type='button'
     choice.title=name
@@ -143,55 +141,104 @@
     row.className='reaction'
     const label=document.createElement('span')
     row.append(glyph(key),label)
-    row.hidden=true
     list.append(row)
-    let local=read(id),total=null,pending=0,version=0,best=null
-    function render(){
-      const count=total===null?local:total+pending
-      row.hidden=count===0
-      list.hidden=!list.querySelector('button:not([hidden])')
-      label.textContent=compact(count)
-      row.title=name+' · '+full.format(count)+(total===null?' in this browser':'')+'. Add one more'
-      row.setAttribute('aria-label',row.title)
-      return count
-    }
-    async function add(){
-      ++version
-      local=Math.max(local,read(id))+1
-      write(id,local)
-      pending++
-      const count=render()
-      message.textContent=name+', '+full.format(count)
-      reveal(row)
-      if(!shared){pending--;return}
-      const value=await counter(apiKey)
-      pending--
-      // Keep rapid taps visible even if the network responds out of order.
-      if(value!==null)best=Math.max(best??0,value)
-      if(!pending){
-        if(best===null)message.textContent=name+' saved in this browser only'
-        total=best
-        best=null
-        render()
+    rows.set(key,{name,row,label})
+    choice.onclick=()=>{setPicker(false,true);add(key)}
+    row.onclick=()=>add(key)
+  }
+  async function request(event){
+    const controller=new AbortController()
+    const timeout=setTimeout(()=>controller.abort(),7000)
+    try{
+      const write=Boolean(event)
+      const res=await fetch(endpoint,{
+        cache:'no-store',credentials:'same-origin',referrerPolicy:'no-referrer',
+        method:write?'POST':'GET',signal:controller.signal,
+        body:write?JSON.stringify({kind:event.kind,id:event.id}):undefined,
+        keepalive:write
+      })
+      if(!res.ok)throw Error('Request failed')
+      const data=(await res.json()).totals
+      if(!data||keys.some(k=>!Number.isSafeInteger(data[k])||data[k]<0))throw Error('Invalid totals')
+      return data
+    }finally{clearTimeout(timeout)}
+  }
+  function accept(snapshot){
+    const previous=totals
+    // Monotonic counters also protect against a delayed or stale read.
+    totals=Object.fromEntries(keys.map(k=>[k,Math.max(previous?.[k]||0,snapshot[k])]))
+    showNote('')
+    render()
+    if(!previous)return
+    for(const [k,{row,name}] of rows){
+      if(totals[k]>previous[k]){
+        reveal(row)
+        message.textContent=name+', '+full.format(totals[k])
       }
     }
-    choice.onclick=()=>{setPicker(false,true);add()}
-    row.onclick=add
-    window.addEventListener('storage',e=>{
-      if(e.key!==id||shared)return
-      local=read(id);render()
-    })
-    render()
-    return async()=>{
-      if(!shared||version)return
-      const value=await counter(apiKey,true)
-      if(!version&&value!==null){total=value;render()}
+  }
+  function schedule(ms=5000){
+    clearTimeout(timer)
+    if(!document.hidden)timer=setTimeout(sync,ms)
+  }
+  async function sync(){
+    if(sending)return
+    if(queue.length){send();return}
+    if(reading||document.hidden)return
+    reading=true
+    const before=revision
+    let delay=5000
+    try{
+      const result=await request()
+      if(before===revision)accept(result)
+    }catch{
+      if(before===revision)showNote(totals?'Reconnecting…':'Counts unavailable. Retrying…',true)
+      delay=12000
+    }finally{
+      reading=false
+      if(before===revision)schedule(delay)
     }
   }
-  const initReactions=options.map(reaction)
+  let failures=0
+  async function send(){
+    if(sending||!queue.length)return
+    sending=true
+    clearTimeout(timer)
+    try{
+      while(queue.length){
+        const item=queue[0]
+        if(Date.now()-item.created>43200000){
+          queue.shift();storeQueue();render();showNote('An unsent action expired.',true);continue
+        }
+        const result=await request(item)
+        failures=0
+        queue.shift()
+        storeQueue()
+        accept(result)
+      }
+    }catch{
+      failures+=1
+      const hasVote=queue.some(item=>item.kind!=='visit')
+      showNote(hasVote?'Reaction pending. Retrying…':'Reconnecting to counts…',!hasVote)
+    }finally{
+      sending=false
+      schedule(failures?Math.min(30000,1500*2**Math.min(5,failures-1)):5000)
+    }
+  }
+  function add(kind){
+    revision++
+    queue.push({kind,id:crypto.randomUUID(),created:Date.now()})
+    storeQueue()
+    render()
+    if(kind!=='visit')reveal(rows.get(kind).row)
+    send()
+  }
   function start(){
-    visit()
-    initReactions.forEach(load=>load())
+    add('visit')
+    document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(timer):sync())
+    window.addEventListener('online',sync)
+    window.addEventListener('focus',sync)
+    window.addEventListener('pageshow',e=>{if(e.persisted)sync()})
   }
   if(document.prerendering)document.addEventListener('prerenderingchange',start,{once:true})
   else start()

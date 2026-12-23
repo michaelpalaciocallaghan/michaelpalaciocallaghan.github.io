@@ -303,3 +303,48 @@
  #react-picker{top:auto;bottom:0}
 }
 @media print{.feedback{display:none}}
+
+/* A small local subset covers the handwritten holiday greeting. */
+@font-face{font-family:"Caveat";src:url("christmas.woff") format("woff");font-weight:700;font-display:swap}
+.christmas .greeting{
+  font:700 clamp(22px,1.88vw,34px)/1.04 Caveat,cursive;
+  --script:#a51838;--shine:#ec5a32;--star:#d07a08;
+  gap:.18em;letter-spacing:-.025em;text-shadow:none;
+}
+.night.christmas .greeting{--script:#ffdf94;--shine:#fffefa;--star:#fff4b4}
+.greeting span{position:relative;display:inline-block;transform:rotate(-2deg);padding:.06em .1em .15em 0;color:var(--script)}
+.greeting svg{width:1.1em;height:1.1em}
+@supports (background-clip:text) or (-webkit-background-clip:text){
+ .greeting span{
+  background:linear-gradient(112deg,var(--script) 36%,var(--shine) 49%,var(--script) 62%) 100% 0/310% 100% no-repeat;
+  background-clip:text;-webkit-background-clip:text;color:transparent;
+  animation:letter-glow 5.6s ease-in-out infinite;
+ }
+}
+.greeting span::before,.greeting span::after{
+ content:"";position:absolute;pointer-events:none;width:.38em;height:.46em;
+ background:var(--star);clip-path:polygon(50% 0,60% 38%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 38%);
+ animation:starlight 3.1s ease-in-out infinite;
+}
+.greeting span::before{top:-.08em;left:33%}
+.greeting span::after{top:.08em;right:-.18em;animation-delay:-1.35s;width:.26em;height:.34em}
+@keyframes starlight{
+ 0%,100%{opacity:.25;transform:scale(.5) rotate(-20deg)}
+ 45%{opacity:1;transform:scale(1.12) rotate(8deg)}
+ 65%{opacity:.8;transform:scale(.87) rotate(14deg)}
+}
+@keyframes letter-glow{0%,28%{background-position:100% 0}73%,100%{background-position:0 0}}
+.paused .greeting span,.paused .greeting span::after,.paused .greeting span::before{animation-play-state:paused}
+@media(max-width:1050px){.christmas .greeting{font-size:clamp(19px,2.28vw,23px)}}
+@media(max-width:790px){.christmas .greeting{font-size:clamp(22px,5.8vw,26px)}}
+@media(orientation:landscape) and (min-width:568px) and (max-height:550px){.christmas .greeting{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.greeting span::before,.greeting span::after{animation:none}}
+@media(forced-colors:active){.greeting span{color:CanvasText;background:none}}
+#sync-note{
+ position:absolute;right:calc(100% + 9px);bottom:4px;
+ width:max-content;max-width:min(200px,60vw);font:500 12px/1.4 system-ui;
+ color:var(--ink);background:var(--panel);box-shadow:0 3px 16px var(--lift);
+ border:1px solid var(--edge);border-radius:12px;padding:7px 11px;pointer-events:none;
+}
+#react-picker:not([hidden])~#sync-note{display:none}
+.reaction.saving span{opacity:.7;text-decoration:underline dotted;text-underline-offset:3px}
