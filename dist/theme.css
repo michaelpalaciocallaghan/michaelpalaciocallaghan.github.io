@@ -1,0 +1,171 @@
+/* Every colour on the page is a token here. There is one block for each of the
+   six looks. Artwork, glow and firework colours are in environment.js. */
+:root{
+  --ink:#101f35;--muted:#33455b;--accent:#0a3f9e;--icon:#3d5069;
+  --cta:#1163e8;--cta-hover:#064dbc;--on-cta:#fff;
+  --card:#fff;--hair:#dfe6ee;--light:#edf5ff;
+  --glass:#f8fcffcf;--panel:#fafcfffa;--edge:#c8d9edb5;--soft:#d5e6fa99;--lift:#164d961f;
+  --dot:#b0bfd1;--track:#d3deea;--ring:#fff;--shadow:#23375652;
+  --tip:#14233b;--on-tip:#fff;--veil:#0a1d3947;--halo-text:none;
+  --sky:linear-gradient(#ffffff2e,transparent 32%,transparent 60%,#f8fbeea8 76%,#fafcf5d1 96%),
+    #dcebf7 url("ground/light.webp") center/cover no-repeat;
+}
+:root.night{
+  --ink:#f2f6ff;--muted:#acbdd3;--accent:#8bbaff;--icon:#c3d1e4;
+  --cta:#1c64dd;--cta-hover:#1553c4;--on-cta:#fff;
+  --card:#0d192b;--hair:#33435e;--light:#1a3354;
+  --glass:#0f2038d9;--panel:#132a47fb;--edge:#aacfff3d;--soft:#558ac34d;--lift:#0207134d;
+  --dot:#6d809b;--track:#33435e;--ring:#0d192b;--shadow:#00000073;
+  --tip:#e8effa;--on-tip:#101f35;--veil:#02081299;
+  --sky:linear-gradient(transparent 48%,#08152666 72%,#07111fd9 98%),
+    #0b1626 url("ground/dark.webp") center/cover no-repeat;
+  color-scheme:dark;
+}
+:root.christmas{
+  --ink:#0b1d38;--muted:#182f49;--accent:#064835;--icon:#29455a;
+  --cta:#0b6a50;--cta-hover:#08503c;--second:#b3203a;
+  --glass:#eef8ffcf;--edge:#ffffffbd;--soft:#d3ece180;--light:#e9f5f0;--hair:#d8e4ea;
+  --dot:#7893b2;--track:#7391b6;--tip:#0d3a2e;
+  --script:#8c1230;--shine:#ec5a32;--star:#d07a08;--halo-text:0 1px 6px #ffffffb0;
+  --sky:linear-gradient(#eef8ff4f,transparent 34%,transparent 58%,#d4e7ff52 95%),
+    #cbddf1 url("winter/light.webp") center/cover no-repeat;
+}
+:root.christmas.night{
+  --ink:#f2f6ff;--muted:#e2edff;--accent:#c6f8e2;--icon:#dce8f8;
+  --cta:#177457;--cta-hover:#115c45;--second:#ff9c97;
+  --card:#0d1b2e;--glass:#0b1c38c9;--panel:#132a40fb;--edge:#cee4ff47;--soft:#3f8f7359;--light:#15382f;--hair:#31455a;
+  --dot:#8ca4c4;--track:#6d86ab;--ring:#0d1f3b;--tip:#e6f6ef;--on-tip:#0c2c23;
+  --script:#ffdf94;--shine:#fffefa;--star:#fff4b4;--halo-text:0 1px 6px #031333bf;
+  --sky:linear-gradient(transparent 38%,#06133324 55%,#071835a3 100%),
+    #07162e url("winter/dark.webp") center/cover no-repeat;
+}
+:root.newyear{
+  --ink:#1c2033;--muted:#35303f;--accent:#4d2e02;--icon:#4b4553;
+  --cta:#1f2438;--cta-hover:#343b58;--on-cta:#ffe9bd;
+  --card:#fffdf9;--hair:#eadfcd;--light:#fbf0da;
+  --glass:#fffaf0c4;--panel:#fffcf6fa;--edge:#dcc18a9c;--soft:#f3dfb2a6;--lift:#5a3d0b21;
+  --dot:#b7a88f;--track:#cdbd9f;--ring:#fffaf0;--shadow:#4a3a2852;--tip:#1f2438;--on-tip:#ffe9bd;
+  --script:#633d05;--shine:#d79a2b;--halo-text:0 0 10px #fff8ebcc;
+  --sky:linear-gradient(#ffffff3d,transparent 30%,transparent 62%,#f1effa8c 96%),
+    #dfe3f5 url("newyear/light.webp") center/cover no-repeat;
+}
+:root.newyear.night{
+  --ink:#fbf6ea;--muted:#d2cbcb;--accent:#f1d18b;--icon:#e2d9cb;
+  --cta:#e8c477;--cta-hover:#f6dca0;--on-cta:#1b1508;
+  --card:#11142a;--hair:#3b3850;--light:#2c2739;
+  --glass:#12152cc9;--panel:#1a1c36fb;--edge:#e8c47747;--soft:#e8c4772e;--lift:#02030d59;
+  --dot:#8a8498;--track:#4d4861;--ring:#11142a;--shadow:#00000080;--tip:#fbeecb;--on-tip:#1b1508;
+  --script:#e9c678;--shine:#fffaf0;--halo-text:0 1px 8px #060a18cc;
+  --sky:linear-gradient(transparent 50%,#0a103066 74%,#080d28d9 98%),
+    #0a1030 url("newyear/dark.webp") center/cover no-repeat;
+}
+body{background:var(--sky)}
+/* Snowy land behind Vermont in the Normal look. */
+body::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:0;transition:opacity .6s ease}
+:root:not(.christmas,.newyear).snowfield body::before{opacity:1;
+  background:linear-gradient(#eaf4ffa8,#eaf4ff5c 34%,#f4f8ff40 58%,#eef5ffb8 95%),#cbddf1 url("newyear/light.webp") center/cover no-repeat}
+:root:not(.christmas,.newyear).night.snowfield body::before{
+  background:linear-gradient(transparent 34%,#0818358c 60%,#071835d9 100%),#07162e url("newyear/dark.webp") center/cover no-repeat}
+@media(prefers-reduced-motion:reduce){body::before{transition:none}}
+#chapter,.base{text-shadow:var(--halo-text)}
+#details,.contact{text-shadow:none}
+dialog::backdrop{background:var(--veil)}
+.night .outdoors{filter:brightness(.6) saturate(.85)}
+
+/* The page cross-fades between looks. See changeLook in ui.js. */
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:ease}
+
+/* ---- Icons: one size, one stroke, one set of states ---- */
+.tools{gap:4px}
+.tools button,.contact :is(a,button),.step,.feedback button{color:var(--icon)}
+.tools button svg{width:19px;height:19px}
+.tools svg,.contact svg,.step svg,.info svg,.glyph{transition:transform .22s cubic-bezier(.3,1.5,.5,1),color .2s}
+:is(.tools button,.contact :is(a,button),.step,.feedback button):is(:hover,:focus-visible){color:var(--accent)}
+:is(.tools button,.contact :is(a,button)):is(:hover,[aria-expanded=true]){background:var(--soft)}
+:is(.tools button,.contact :is(a,button),.feedback button):hover :is(svg,.glyph){transform:translateY(-1px) scale(1.07)}
+:is(.tools button,.contact :is(a,button),.feedback button,.step):active :is(svg,.glyph){transform:scale(.86);transition-duration:.06s}
+#nextPlace:hover svg{transform:translateX(2px)}
+#prev svg{transform:rotate(180deg)}
+#prev:hover svg{transform:translateX(-2px) rotate(180deg)}
+.contact :is(a,button):focus-visible,.tools button:focus-visible{outline-offset:-2px}
+
+/* Reactions keep a recognisable tone in every look. */
+[data-kind]{--tone:#2f6fdd}
+[data-kind=down]{--tone:#64748b}[data-kind=heart]{--tone:#d6324b}[data-kind=star]{--tone:#b87905}
+[data-kind=smile]{--tone:#a97a00}[data-kind=fire]{--tone:#d9531e}[data-kind=cheer]{--tone:#8a4fd0}[data-kind=rocket]{--tone:#0f7f93}
+.night [data-kind]{--tone:#86b4ff}
+.night [data-kind=down]{--tone:#a9b8cd}.night [data-kind=heart]{--tone:#ff8595}.night [data-kind=star]{--tone:#ffcf5c}
+.night [data-kind=smile]{--tone:#f6d264}.night [data-kind=fire]{--tone:#ff9b66}.night [data-kind=cheer]{--tone:#c9a2ff}.night [data-kind=rocket]{--tone:#7fd8e6}
+[data-kind] .glyph{color:var(--tone);fill:color-mix(in srgb,var(--tone) 15%,transparent)}
+.reaction span{color:var(--ink)}
+
+/* Christmas: red and green take turns, with a small swing on hover. */
+.christmas .contact :is(a,button):nth-child(even),.christmas #react-toggle{color:var(--accent)}
+.christmas .contact :is(a,button):nth-child(odd),.christmas #homebase{color:var(--second)}
+.christmas,.newyear{--eye:#fff;--n-line:#6d5a3c;--n-dark:#2b3560}
+.night{--eye:#f4f7ff}
+.newyear.night{--n-line:#f0d9a0;--n-dark:#3d4b86;--glove:#fff}
+.christmas :is(.tools button,.contact :is(a,button),.feedback button):hover :is(svg,.glyph){animation:swing .6s ease}
+@keyframes swing{30%{transform:rotate(-11deg) scale(1.06)}65%{transform:rotate(8deg) scale(1.06)}100%{transform:none}}
+
+/* Snow and pine branches are busy, so the row gets its own surface. */
+@media(min-width:791px) and (min-height:551px){:is(.christmas,.newyear) .contact{background:var(--glass);border-radius:14px;backdrop-filter:blur(9px)}}
+
+/* New Year: warm metal, and a single glint on hover. */
+.newyear .contact :is(a,button),.newyear #react-toggle,.newyear #homebase{color:var(--accent)}
+.newyear :is(.tools button,.contact :is(a,button),#react-toggle,#homebase){position:relative}
+.newyear :is(.tools button,.contact :is(a,button),#react-toggle,#homebase)::after{
+  content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;background:var(--shine);opacity:0;pointer-events:none;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)
+}
+.newyear :is(.tools button,.contact :is(a,button),#react-toggle,#homebase):is(:hover,:focus-visible)::after{animation:glint .7s ease-out}
+@keyframes glint{0%{opacity:0;transform:scale(.2) rotate(-30deg)}45%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(.5) rotate(35deg)}}
+.newyear #details{box-shadow:0 5px 18px var(--lift),inset 0 0 0 1px #e8c47766}
+.for-newyear span::before{content:none!important}
+.for-newyear span::after{background:var(--shine)!important;top:-.12em!important;right:-.3em!important}
+.newyear .halo canvas{animation:breathe 6.5s ease-in-out infinite}
+.christmas .halo canvas{animation:breathe 8s ease-in-out infinite}
+.paused .halo canvas{animation-play-state:paused}
+@keyframes breathe{50%{opacity:.8}}
+
+/* ---- One button for each effect ---- */
+.looks{display:flex;gap:2px;margin-right:4px;padding:2px;border-radius:15px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)}
+.tools .looks button{height:34px;width:36px;border-radius:13px}
+.tools .looks button[aria-pressed=true]{background:var(--cta);color:var(--on-cta);box-shadow:0 2px 8px var(--lift)}
+
+/* On a phone they share the second row with the menu. */
+@media(max-width:480px){
+  header nav{justify-content:flex-start;gap:clamp(9px,3.1vw,15px);font-size:clamp(13px,3.7vw,15px)}
+  .looks{position:absolute;right:4%;bottom:5px;margin:0;gap:0}
+  .tools .looks button{width:clamp(27px,8.4vw,34px);height:30px}
+  .tools .looks svg{width:17px;height:17px}
+}
+
+/* ---- Contact window ---- */
+#contact{width:min(560px,94vw)}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 15px;margin-top:14px;padding:16px 18px;border:1px solid var(--hair);border-radius:18px;background:var(--panel)}
+.card.chosen{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 24px var(--lift);animation:arrive .32s ease-out}
+@keyframes arrive{from{transform:translateY(7px);opacity:.3}}
+.badge{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:var(--light);color:var(--accent)}
+.badge svg{width:25px;height:25px}
+.card small{display:block;color:var(--muted);font-size:13px}
+.card strong{display:block;font-size:clamp(15px,4.1vw,19px);letter-spacing:-.015em;overflow-wrap:anywhere;user-select:all}
+.acts{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.acts :is(a,button){display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:20px;font-size:14px;font-weight:600}
+.acts a{background:var(--cta);color:var(--on-cta)}
+.acts a:hover{background:var(--cta-hover)}
+.acts button{border:1px solid var(--hair);color:var(--accent);min-width:98px;justify-content:center}
+.acts button:hover{background:var(--light)}
+.acts svg{width:15px;height:15px}
+@media(max-width:480px){.card{padding:14px;gap:4px 12px}.badge{width:40px;height:40px;border-radius:12px}.acts{grid-column:1/-1}}
+
+/* ---- Tooltip ---- */
+#tip{
+  position:fixed;z-index:20;max-width:min(260px,calc(100vw - 16px));padding:6px 10px;border-radius:8px;
+  background:var(--tip);color:var(--on-tip);font-size:12.5px;font-weight:500;line-height:1.35;pointer-events:none;
+  box-shadow:0 4px 14px var(--lift);animation:tip .14s ease-out
+}
+@keyframes tip{from{opacity:0;transform:translateY(3px)}}
+@media(forced-colors:active){#tip,.looks [aria-pressed=true]{border:1px solid CanvasText}}
+@media print{.fireworks,.wishes,.halo,#tip,.contact{display:none}}

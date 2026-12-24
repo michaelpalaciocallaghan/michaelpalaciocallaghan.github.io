@@ -9,29 +9,31 @@ const make=(tag,text,parent,cls)=>{
  parent.append(node)
  return node
 }
+// The festive looks have their own drawing for many icons. Every <use> keeps its
+// plain name in data-icon, so it can change with the look.
+const drawing=name=>{
+ const special={christmas:'c-',newyear:'n-'}[Look.environment]+name
+ return document.getElementById(special)?special:name
+}
+const setIcon=(use,name)=>{
+ use.dataset.icon=name
+ const href='#'+drawing(name)
+ if(use.getAttribute('href')!==href)use.setAttribute('href',href)
+}
+function dressIcons(){
+ for(const use of document.querySelectorAll('body>:not(.defs) use'))setIcon(use,use.dataset.icon||use.getAttribute('href').slice(1))
+}
 const icon=id=>{
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
  const use=document.createElementNS(svg.namespaceURI,'use')
- use.setAttribute('href','#'+id)
+ setIcon(use,id)
  svg.setAttribute('aria-hidden','true')
  svg.append(use)
  return svg
 }
 let active=0,home=false,position=0,destination=0,drag=null,frame=0,last=0
 const current=()=>home?5:active
-const isHoliday=()=>document.documentElement.classList.contains('christmas')
-const winterBounds=[
- [992,100,952],[1015,139,926],[1024,9,1012],
- [1024,70,996],[1024,82,980],[1024,30,973]
-]
-const regularBounds=[
- [1024,146,962],[1024,155,916],[1024,16,972],
- [1024,83,942],[1024,102,944],[1024,59,915]
-]
-function asset(i,small=false){
- if(isHoliday())return 'winter/'+(small?'thumbs/':'')+i+'.webp'
- return (small?'thumbs/':'campus')+i+'.webp'
-}
+const asset=(i,small=false)=>Look.current.art[small?'thumb':'large'](i)
 function loadLarge(i){
  const img=chapters[i].img
  if(img.getAttribute('src')!==asset(i))img.src=asset(i)
@@ -42,6 +44,7 @@ function activate(i,overview,source){
 }
 const chapters=stories.map(({org,period,label,year},i)=>{
  const node=make('div','',world,'building')
+ const halo=Halo.attach(node)
  const building=make('button','',node,'facade')
  building.setAttribute('aria-label',i===5?'My home office':'My experience at '+org)
  building.setAttribute('aria-haspopup','dialog')
@@ -53,8 +56,8 @@ const chapters=stories.map(({org,period,label,year},i)=>{
  const info=make('button','',node,'info')
  info.setAttribute('aria-label','About '+org)
  info.setAttribute('aria-haspopup','dialog')
- info.title='About '+org
- info.append(icon('infoIcon'))
+ info.dataset.tip='About '+org
+ info.append(icon('info'))
  info.onclick=()=>activate(i,true,info)
  let stop
  if(i<5){
@@ -64,7 +67,7 @@ const chapters=stories.map(({org,period,label,year},i)=>{
   make('span',year,stop)
   stop.onclick=()=>select(i)
  }
- return {node,building,img,info,stop}
+ return {node,building,img,info,stop,halo}
 })
 function select(i,immediate=false){
  home=i===5
@@ -75,15 +78,15 @@ function select(i,immediate=false){
  if(reduced.matches||immediate||home)position=destination
  const idx=current(),story=stories[idx]
  loadLarge(idx)
- $('.hint').style.visibility=home?'hidden':''
+ Halo.show(chapters[idx].halo,chapters[idx].img,idx)
  $('#chapter time').textContent=story.period
  $('#city').textContent=story.setting
- $('#chapter use').setAttribute('href',home?'#house':idx?'#office':'#cap')
+ setIcon($('#chapter use'),home?'house':idx?'building':'cap')
  $('h1').textContent=story.org
  $('#role').textContent=story.role
  $('#details span').textContent=home?'My workspace':'My experience'
  $('#homebase span').textContent=home?'Back to career':'Home in Austin, Texas'
- $('#homebase').title=$('#homebase span').textContent
+ $('#homebase').dataset.tip=$('#homebase span').textContent
  $('#homebase').setAttribute('aria-pressed',home)
  $('.timeline').style.setProperty('--progress',active*25+'%')
  for(const [j,{node,stop,info}] of chapters.entries()){
@@ -96,6 +99,8 @@ function select(i,immediate=false){
    stop.setAttribute('aria-pressed',on)
   }
  }
+ // Vermont is a winter picture in every look, so Normal gives it snowy land.
+ document.documentElement.classList.toggle('snowfield',idx===1)
  world.classList.toggle('transitioning',position!==destination)
  layout();run()
 }
@@ -106,13 +111,13 @@ function layout(){
  if(!w||!h)return
  const stacked=h/w>.63 || (w<740 && h/w>.44)
  world.classList.toggle("stacked",stacked)
- const winter=isHoliday()
+ const {bounds}=Look.current.art
  for(const [j,{node}] of chapters.entries()){
   if(node.hidden)continue
   // Fit the visible roof and snowline, excluding transparent image padding.
-  const [canvasHeight,roof,ground]=winter?winterBounds[j]:regularBounds[j]
-  // Both seasons share the same footprint. Only transparent margins differ.
-  const [,top,bottom]=winterBounds[j]
+  const [canvasHeight,roof,ground]=bounds[j]
+  // Every look shares the same footprint. Only transparent margins differ.
+  const [,top,bottom]=Look.footprint[j]
   const aspect=1536/(bottom-top)
   const theta=(j-position)*Math.PI*.4
   const depth=home?1:(Math.cos(theta)+1)/2
@@ -129,6 +134,12 @@ function layout(){
   const heroY=stacked&&!home?.618:.506
   const y=h*(previewY+(heroY-previewY)*priority)
   node.style.aspectRatio='1536 / '+canvasHeight
+  node.style.setProperty('--ground',100*(1-ground/canvasHeight)+'%')
+  if(node.classList.contains('selected')){
+   // On narrow screens, let the glow fade out before the edge of the page.
+   const spill=Math.max(0,width*Halo.share(j)-(w-width)/2)
+   node.style.setProperty('--spill',spill+'px')
+  }
   if(node.classList.contains('selected')&&!home){
    // Allow space for the circle and focus ring even with a tall alpha margin.
    const margin=(w-width)/2
@@ -143,7 +154,9 @@ function layout(){
   node.style.left=x+'px'
   node.style.top=(y+width*(canvasHeight-roof-ground)/3072)+'px'
   node.style.zIndex=String(Math.round(depth*100))
-  node.style.opacity=String(.39+.32*depth+.29*priority)
+  // Fireworks sit behind the buildings, so distant ones stay nearly solid.
+  const far0=Look.environment==='newyear'?.84:.46
+  node.style.opacity=String(far0+(1-far0)*(.5*depth+.5*priority))
  }
 }
 function run(){
@@ -211,13 +224,103 @@ $('#prev').onclick=()=>select(mod(active-1))
 $('#nextPlace').onclick=()=>select(mod(active+1))
 $('#homebase').onclick=()=>select(home?active:5)
 $('.brand').onclick=$('#journey').onclick=()=>select(0)
-$('#mode').onclick=()=>{
- const dark=document.documentElement.classList.toggle('night')
- const b=$('#mode');b.title=dark?'Switch to daylight':'Switch to night'
- b.setAttribute('aria-label',b.title)
- b.querySelector('use').setAttribute('href',dark?'#sun':'#eclipse')
+// Load and decode the next look first, then cross-fade the whole page to it.
+// Nothing about the current selection is touched.
+let wanted=[Look.environment,Look.theme],lookTicket=0
+const decoded=img=>img.decode().catch(()=>{})
+async function changeLook(environment,theme){
+ wanted=[environment,theme]
+ const ticket=++lookTicket,{art}=Look.at(environment,theme)
+ const ahead=chapters.flatMap(({node},i)=>node.hidden?[]:[i===current()?art.large(i):art.thumb(i)])
+  .map(src=>decoded(Object.assign(new Image(),{src})))
+ await Promise.race([Promise.all(ahead),new Promise(done=>setTimeout(done,1500))])
+ if(ticket!==lookTicket)return
+ const swap=async()=>{
+  Look.set(environment,theme)
+  await Promise.race([Promise.all(chapters.filter(c=>!c.node.hidden).map(c=>decoded(c.img))),new Promise(done=>setTimeout(done,400))])
+ }
+ if(!document.startViewTransition||reduced.matches||document.hidden){swap();return}
+ const change=document.startViewTransition(swap)
+ fading=change
+ change.ready.catch(()=>{})
+ change.finished.catch(()=>{}).then(()=>{if(fading===change)fading=null})
 }
+// The browser sends clicks to the root element during a cross-fade. End the
+// fade at once and pass the click on to the control under the pointer.
+let fading=null,redirect=false
+const page=document.documentElement
+document.addEventListener('pointerdown',e=>{
+ redirect=!!fading&&e.target===page
+ if(redirect)fading.skipTransition()
+},true)
+document.addEventListener('click',e=>{
+ if(!redirect)return
+ redirect=false
+ if(e.target===page)document.elementFromPoint(e.clientX,e.clientY)?.closest('button,a')?.click()
+})
+$('#mode').onclick=()=>changeLook(wanted[0],wanted[1]==='dark'?'light':'dark')
+
+// One button for each effect. A choice made here outlasts the date until the tab closes.
+const looks=$('.looks')
+for(const [id,{label,icon:glyph}] of Object.entries(Look.environments)){
+ const b=make('button','',looks)
+ b.type='button';b.dataset.look=id
+ b.dataset.tip=label+(id==='normal'?' view':' effect')
+ b.setAttribute('aria-label',b.dataset.tip)
+ b.append(icon(glyph))
+ b.onclick=()=>{Look.choose(id);changeLook(id,wanted[1])}
+}
+// Follow the calendar while the page stays open, for example past midnight.
+function followDate(){
+ const next=Look.chosen||Look.season()
+ if(!document.hidden&&next!==wanted[0])changeLook(next,wanted[1])
+}
+setInterval(followDate,30000)
+document.addEventListener('visibilitychange',followDate)
+function describeLook(){
+ const dark=Look.theme==='dark',mode=$('#mode')
+ mode.dataset.tip=dark?'Switch to light theme':'Switch to dark theme'
+ mode.setAttribute('aria-label',mode.dataset.tip)
+ setIcon(mode.querySelector('use'),dark?'sun':'moon')
+ for(const b of looks.children)b.setAttribute('aria-pressed',b.dataset.look===Look.environment)
+ dressIcons()
+}
+{
+ const now=new Date()
+ $('.for-newyear b').textContent=now.getFullYear()+(now.getMonth()>5?1:0)
+}
+describeLook()
 for(const b of document.querySelectorAll('[data-show]'))b.onclick=()=>document.getElementById(b.dataset.show).showModal()
+// The booking page gets a window of its own. On a small screen it is a new tab.
+$('#meet').onclick=e=>{
+ if(innerWidth<900||e.ctrlKey||e.metaKey||e.shiftKey)return
+ e.preventDefault()
+ const w=Math.min(1080,screen.availWidth-80),h=Math.min(820,screen.availHeight-80)
+ open(e.currentTarget.href,'_blank','noopener,noreferrer,popup,width='+w+',height='+h+',left='+Math.round((screen.availWidth-w)/2)+',top='+Math.round((screen.availHeight-h)/2))
+}
+// Email and phone show the address and the number first, then what to do with them.
+for(const b of document.querySelectorAll('[data-reach]'))b.onclick=()=>{
+ for(const card of document.querySelectorAll('.card'))card.classList.toggle('chosen',card.dataset.card===b.dataset.reach)
+ $('#contact').showModal()
+ $('.card.chosen a').focus({preventScroll:true})
+}
+let copyTimer
+for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{
+ const value=b.dataset.copy,text=b.querySelector('span'),status=$('#copied')
+ let done=true
+ try{await navigator.clipboard.writeText(value)}
+ catch{
+  // Without clipboard access, leave the text selected so it can be copied by hand.
+  getSelection().selectAllChildren(b.closest('.card').querySelector('strong'))
+  done=document.execCommand('copy')
+ }
+ clearTimeout(copyTimer)
+ for(const other of document.querySelectorAll('[data-copy]')){other.querySelector('span').textContent='Copy';setIcon(other.querySelector('use'),'copy')}
+ text.textContent=done?'Copied':'Selected'
+ status.textContent=done?value+' copied':value+' selected'
+ if(done)setIcon(b.querySelector('use'),'done')
+ copyTimer=setTimeout(()=>{text.textContent='Copy';setIcon(b.querySelector('use'),'copy');status.textContent=''},2200)
+}
 for(const modal of document.querySelectorAll('dialog')){
  modal.addEventListener('click',e=>{
   if(e.target!==modal)return
@@ -251,7 +354,7 @@ function showDetail(i,overview,source){
  if(overview)$('#website').href=item.site
  $('.dialogActions').hidden=i===5
  toggle.textContent=overview?'My experience':'About '+item.org
- toggle.append(icon(overview?'arrow':'infoIcon'))
+ toggle.append(icon(overview?'arrow':'info'))
  toggle.onclick=()=>showDetail(i,!overview)
  if(!detail.open)detail.showModal()
  detail.scrollTop=0
@@ -271,10 +374,29 @@ stories.slice(0,5).forEach(({org,role,period},i)=>{
   showDetail(i,false,$('#details'))
  }
 })
+// Thin out the ground at the foot of each building, so it blends into the land
+// behind it. Without the mask the picture just keeps its own edge.
+function blendGround(){
+ for(const [i,{building}] of chapters.entries()){
+  const mask=new Image(),src=new URL('ground/'+(Look.festive?'snow-':'lawn-')+i+'.webp',document.baseURI).href
+  mask.crossOrigin='anonymous'
+  building.dataset.ground=src
+  mask.onload=()=>{if(building.dataset.ground===src)building.style.setProperty('--foot','url("'+src+'")')}
+  mask.src=src
+ }
+}
+blendGround()
 select(0,true)
 
-document.addEventListener('seasonchange',()=>{
- chapters.forEach(({img},i)=>{img.src=asset(i,i!==current())})
+document.addEventListener('lookchange',()=>{
+ for(const [i,{img}] of chapters.entries()){
+  const src=asset(i,i!==current())
+  if(img.getAttribute('src')!==src)img.src=src
+ }
+ blendGround()
  document.querySelectorAll('#history img').forEach((img,i)=>{img.src=asset(i,true)})
+ const idx=current()
+ Halo.show(chapters[idx].halo,chapters[idx].img,idx)
+ describeLook()
  layout()
 })

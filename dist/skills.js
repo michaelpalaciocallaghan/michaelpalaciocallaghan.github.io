@@ -1,24 +1,5 @@
 // The scrolling display and the grouped list use the same 52 entries.
 ;(() => {
-  const root = document.documentElement
-  const holiday = $('#holiday')
-  function setHoliday(on) {
-    root.classList.toggle('christmas',on)
-    holiday.setAttribute('aria-pressed',String(on))
-    holiday.title = on ? 'Turn off Christmas theme' : 'Turn on Christmas theme'
-    document.dispatchEvent(new Event('seasonchange'))
-  }
-  holiday.onclick=()=>{
-    const next=!root.classList.contains('christmas')
-    setHoliday(next)
-    try{localStorage.setItem('christmas',String(next))}catch{}
-  }
-  try{if(localStorage.getItem('christmas')==='false')setHoliday(false)}catch{}
-  function tint() {
-    $('meta[name="theme-color"]').content=root.classList.contains('night')?'#071634':'#d7eaff'
-  }
-  $('#mode').addEventListener('click',tint)
-
   const categories=[
     ['Languages','M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18',
       ['C#','Java','Core Java','JavaScript','TypeScript','Python','SQL']],
