@@ -66,6 +66,8 @@
 }
 
 .flurry{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+/* Greetings in sparks, above the buildings and below the header. */
+.wishes{display:block;position:absolute;top:0;left:0;width:100%;z-index:2;pointer-events:none}
 .fireworks{position:absolute;top:0;left:0;width:100%;z-index:-1;pointer-events:none;
  mask-image:linear-gradient(transparent,#0006 calc(var(--nav)*.7),#000 calc(var(--nav) + 30px),#000 78%,transparent)}
 #history img{height:auto;object-fit:contain}
@@ -138,18 +140,17 @@
   #details{height:31px;margin-top:6px;font-size:13px;padding:0 14px}
   .step,.info{width:33px;height:33px;border-width:2px}
   .base{grid-template-columns:1fr auto;grid-template-rows:auto;gap:14px;padding:0 3%}
-  .hint{display:none}.stop,.stop strong{font-size:11px;gap:0;line-height:1.24}
+  .stop,.stop strong{font-size:11px;gap:0;line-height:1.24}
   .stop{grid-template-rows:21px auto auto}
 }
 
 .welcome{position:relative;display:grid;gap:5px;align-content:center;justify-items:start}
 .greeting{display:none;align-items:center;white-space:nowrap;contain:layout}
 .christmas .for-christmas,.newyear .for-newyear{display:flex}
-.christmas .hint,.newyear .hint{font-size:13px;gap:6px}
 /* The contact row stands on the bottom-left text without adding footer height. */
 .contact{position:absolute;bottom:calc(100% + 6px);left:var(--contact-x,-11px);grid-area:auto;display:flex;gap:2px}
-.contact a{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--icon)}
-.contact svg{width:17px;height:17px}
+.contact :is(a,button){position:relative;padding:0;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--icon)}
+.contact svg{width:20px;height:20px}
 .reach{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:4px;font-size:15px}
 .reach a{display:inline-flex;align-items:center;gap:10px;min-height:32px;overflow-wrap:anywhere}
 .reach a:hover{text-decoration:underline}
@@ -158,7 +159,6 @@
  .base{padding-inline:clamp(22px,5vw,102px)}
  .welcome{justify-self:start}
  .christmas .welcome,.newyear .welcome{--contact-x:1px;background:var(--glass);border-radius:16px;padding:6px 12px;backdrop-filter:blur(9px)}
- .welcome:has(.hint[style*="hidden"]) .hint{display:none}
 }
 @media(min-width:791px) and (max-width:1050px){
  .base{padding-inline:2%}
@@ -169,20 +169,25 @@
  .timeline{grid-column:1;grid-row:1}
  .welcome{grid-row:2;grid-column:1;justify-self:center;justify-items:center;gap:0}
  .contact{position:static;gap:6px}
- .contact a{width:44px;height:30px}
+ .contact :is(a,button){width:44px;height:30px}
 }
 @media(orientation:landscape) and (min-width:568px) and (max-height:550px){
  .base{grid-template-columns:auto 1fr;grid-template-rows:auto;gap:5px;padding:0 2%}
  .welcome,.christmas .welcome,.newyear .welcome{display:grid;grid-column:1;grid-row:1;padding:0 4px;gap:0;background:none;backdrop-filter:none}
  .contact{position:static;gap:0}
- .contact a{width:36px;height:30px}
+ .contact :is(a,button){width:36px;height:30px}
  .timeline{grid-column:2;grid-row:1}
  .greeting svg{display:none}
  .stop strong,.stop{font-size:10px}
 }
+/* ui.js points --foot at a mask that thins out the ground. */
+.facade>:is(img,.sway){mask:var(--foot,none) center/100% 100% no-repeat}
+/* sway.js draws the selected building over its own picture. */
+.sway{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.facade.swaying img{visibility:hidden}
 .illuminations{pointer-events:none;display:block;position:absolute;inset:0;width:100%;height:100%}
 .world:is(.moving,.transitioning) .illuminations{display:none}
-.christmas .world:not(.moving,.transitioning) img.flying{
+:is(.christmas,.newyear) .world:not(.moving,.transitioning) :is(img.flying,img.flying+.sway){
   clip-path:polygon(0 0,84.375% 0,84.375% 29.56%,100% 50.84%,100% 100%,0 100%)
 }
 
@@ -287,7 +292,7 @@
 }
 @keyframes letter-glow{0%,28%{background-position:100% 0}73%,100%{background-position:0 0}}
 .paused .greeting span,.paused .greeting span::after,.paused .greeting span::before{animation-play-state:paused}
-@font-face{font-family:"Cormorant Greeting";src:url("newyear/greeting.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Cormorant Greeting";src:url("newyear/greeting.woff") format("woff");font-weight:700;font-display:swap;font-feature-settings:"lnum"}
 .for-newyear{font:700 clamp(19px,1.55vw,26px)/1.1 "Cormorant Greeting",Georgia,serif;letter-spacing:.012em;font-variant-numeric:lining-nums}
 .for-newyear b{font-weight:inherit;letter-spacing:.075em;margin-left:.06em}
 @media(max-width:1050px){.for-christmas{font-size:clamp(19px,2.28vw,23px)}.for-newyear{font-size:17px}}
@@ -302,6 +307,11 @@
  border:1px solid var(--edge);border-radius:12px;padding:7px 11px;pointer-events:none;
 }
 #react-picker:not([hidden])~#sync-note{display:none}
+/* One of each reaction per person. A chosen one stays marked. */
+.reaction.mine{background:var(--soft);border-radius:12px;box-shadow:inset 0 0 0 1px var(--edge);cursor:default}
+#react-picker .mine{background:var(--soft);cursor:default}
+#react-picker .mine:after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--panel)}
+#react-picker button{position:relative}
 .reaction.saving span{opacity:.7;text-decoration:underline dotted;text-underline-offset:3px}
 
 @media(max-width:345px){.step{top:17px;width:33px;height:33px}}

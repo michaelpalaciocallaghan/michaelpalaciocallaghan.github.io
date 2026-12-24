@@ -1,16 +1,14 @@
 /* Every colour on the page is a token here. There is one block for each of the
    six looks. Artwork, glow and firework colours are in environment.js. */
 :root{
-  --ink:#101f35;--muted:#455870;--accent:#0f4fc0;--icon:#3d5069;
+  --ink:#101f35;--muted:#33455b;--accent:#0a3f9e;--icon:#3d5069;
   --cta:#1163e8;--cta-hover:#064dbc;--on-cta:#fff;
   --card:#fff;--hair:#dfe6ee;--light:#edf5ff;
   --glass:#f8fcffcf;--panel:#fafcfffa;--edge:#c8d9edb5;--soft:#d5e6fa99;--lift:#164d961f;
   --dot:#b0bfd1;--track:#d3deea;--ring:#fff;--shadow:#23375652;
   --tip:#14233b;--on-tip:#fff;--veil:#0a1d3947;--halo-text:none;
-  --sky:
-    linear-gradient(180deg,#fafcff80,#eef8ff12 28%,#e8f6ff00 44%,#f7fbffb8 59%,#fcfdff 69%,#fff 85%),
-    radial-gradient(ellipse 48% 38% at 50% 38%,#ffffffad,transparent 100%),
-    url("daylight.webp") center top/100% 69% no-repeat,#e2f2ff;
+  --sky:linear-gradient(#ffffff2e,transparent 32%,transparent 60%,#f8fbeea8 76%,#fafcf5d1 96%),
+    #dcebf7 url("ground/light.webp") center/cover no-repeat;
 }
 :root.night{
   --ink:#f2f6ff;--muted:#acbdd3;--accent:#8bbaff;--icon:#c3d1e4;
@@ -19,9 +17,8 @@
   --glass:#0f2038d9;--panel:#132a47fb;--edge:#aacfff3d;--soft:#558ac34d;--lift:#0207134d;
   --dot:#6d809b;--track:#33435e;--ring:#0d192b;--shadow:#00000073;
   --tip:#e8effa;--on-tip:#101f35;--veil:#02081299;
-  --sky:
-    radial-gradient(ellipse 62% 30% at 50% 60%,#2b4d7d73,transparent 100%),
-    linear-gradient(180deg,#081120,#0d1c33 40%,#14294a 60%,#0e1b30 78%,#0b1626);
+  --sky:linear-gradient(transparent 48%,#08152666 72%,#07111fd9 98%),
+    #0b1626 url("ground/dark.webp") center/cover no-repeat;
   color-scheme:dark;
 }
 :root.christmas{
@@ -43,14 +40,14 @@
     #07162e url("winter/dark.webp") center/cover no-repeat;
 }
 :root.newyear{
-  --ink:#1c2033;--muted:#47424f;--accent:#694206;--icon:#4b4553;
+  --ink:#1c2033;--muted:#35303f;--accent:#4d2e02;--icon:#4b4553;
   --cta:#1f2438;--cta-hover:#343b58;--on-cta:#ffe9bd;
   --card:#fffdf9;--hair:#eadfcd;--light:#fbf0da;
   --glass:#fffaf0c4;--panel:#fffcf6fa;--edge:#dcc18a9c;--soft:#f3dfb2a6;--lift:#5a3d0b21;
   --dot:#b7a88f;--track:#cdbd9f;--ring:#fffaf0;--shadow:#4a3a2852;--tip:#1f2438;--on-tip:#ffe9bd;
-  --script:#7a4f0c;--shine:#d79a2b;--halo-text:0 0 10px #fff8ebcc;
-  --sky:linear-gradient(transparent 52%,#fdf7ec8c 66%,#fcf7ef 88%),
-    #f3e6d6 url("newyear/light.webp") center/cover no-repeat;
+  --script:#633d05;--shine:#d79a2b;--halo-text:0 0 10px #fff8ebcc;
+  --sky:linear-gradient(#ffffff3d,transparent 30%,transparent 62%,#f1effa8c 96%),
+    #dfe3f5 url("newyear/light.webp") center/cover no-repeat;
 }
 :root.newyear.night{
   --ink:#fbf6ea;--muted:#d2cbcb;--accent:#f1d18b;--icon:#e2d9cb;
@@ -59,17 +56,21 @@
   --glass:#12152cc9;--panel:#1a1c36fb;--edge:#e8c47747;--soft:#e8c4772e;--lift:#02030d59;
   --dot:#8a8498;--track:#4d4861;--ring:#11142a;--shadow:#00000080;--tip:#fbeecb;--on-tip:#1b1508;
   --script:#e9c678;--shine:#fffaf0;--halo-text:0 1px 8px #060a18cc;
-  --sky:linear-gradient(transparent 56%,#080c1d73 72%,#080c1d 96%),
-    #0a0f20 url("newyear/dark.webp") center/cover no-repeat;
+  --sky:linear-gradient(transparent 50%,#0a103066 74%,#080d28d9 98%),
+    #0a1030 url("newyear/dark.webp") center/cover no-repeat;
 }
 body{background:var(--sky)}
-@media(max-width:790px){:root:not(.christmas,.newyear,.night) body{background-size:auto,auto,100% 69%,auto}}
+/* Snowy land behind Vermont in the Normal look. */
+body::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:0;transition:opacity .6s ease}
+:root:not(.christmas,.newyear).snowfield body::before{opacity:1;
+  background:linear-gradient(#eaf4ffa8,#eaf4ff5c 34%,#f4f8ff40 58%,#eef5ffb8 95%),#cbddf1 url("newyear/light.webp") center/cover no-repeat}
+:root:not(.christmas,.newyear).night.snowfield body::before{
+  background:linear-gradient(transparent 34%,#0818358c 60%,#071835d9 100%),#07162e url("newyear/dark.webp") center/cover no-repeat}
+@media(prefers-reduced-motion:reduce){body::before{transition:none}}
 #chapter,.base{text-shadow:var(--halo-text)}
 #details,.contact{text-shadow:none}
-.base .hint{color:var(--muted)}
 dialog::backdrop{background:var(--veil)}
 .night .outdoors{filter:brightness(.6) saturate(.85)}
-.night.christmas .facade img{filter:brightness(.92)}
 
 /* The page cross-fades between looks. See changeLook in ui.js. */
 ::view-transition{pointer-events:none}
@@ -77,17 +78,17 @@ dialog::backdrop{background:var(--veil)}
 
 /* ---- Icons: one size, one stroke, one set of states ---- */
 .tools{gap:4px}
-.tools button,.contact a,.step,.feedback button{color:var(--icon)}
+.tools button,.contact :is(a,button),.step,.feedback button{color:var(--icon)}
 .tools button svg{width:19px;height:19px}
 .tools svg,.contact svg,.step svg,.info svg,.glyph{transition:transform .22s cubic-bezier(.3,1.5,.5,1),color .2s}
-:is(.tools button,.contact a,.step,.feedback button):is(:hover,:focus-visible){color:var(--accent)}
-:is(.tools button,.contact a):is(:hover,[aria-expanded=true]){background:var(--soft)}
-:is(.tools button,.contact a,.feedback button):hover :is(svg,.glyph){transform:translateY(-1px) scale(1.07)}
-:is(.tools button,.contact a,.feedback button,.step):active :is(svg,.glyph){transform:scale(.86);transition-duration:.06s}
+:is(.tools button,.contact :is(a,button),.step,.feedback button):is(:hover,:focus-visible){color:var(--accent)}
+:is(.tools button,.contact :is(a,button)):is(:hover,[aria-expanded=true]){background:var(--soft)}
+:is(.tools button,.contact :is(a,button),.feedback button):hover :is(svg,.glyph){transform:translateY(-1px) scale(1.07)}
+:is(.tools button,.contact :is(a,button),.feedback button,.step):active :is(svg,.glyph){transform:scale(.86);transition-duration:.06s}
 #nextPlace:hover svg{transform:translateX(2px)}
 #prev svg{transform:rotate(180deg)}
 #prev:hover svg{transform:translateX(-2px) rotate(180deg)}
-.contact a:focus-visible,.tools button:focus-visible{outline-offset:-2px}
+.contact :is(a,button):focus-visible,.tools button:focus-visible{outline-offset:-2px}
 
 /* Reactions keep a recognisable tone in every look. */
 [data-kind]{--tone:#2f6fdd}
@@ -100,22 +101,25 @@ dialog::backdrop{background:var(--veil)}
 .reaction span{color:var(--ink)}
 
 /* Christmas: red and green take turns, with a small swing on hover. */
-.christmas #look,.christmas .contact a:nth-child(even),.christmas #react-toggle{color:var(--accent)}
-.christmas .contact a:nth-child(odd),.christmas #homebase{color:var(--second)}
-.christmas :is(.tools button,.contact a,.feedback button):hover :is(svg,.glyph){animation:swing .6s ease}
+.christmas .contact :is(a,button):nth-child(even),.christmas #react-toggle{color:var(--accent)}
+.christmas .contact :is(a,button):nth-child(odd),.christmas #homebase{color:var(--second)}
+.christmas,.newyear{--eye:#fff;--n-line:#6d5a3c;--n-dark:#2b3560}
+.night{--eye:#f4f7ff}
+.newyear.night{--n-line:#f0d9a0;--n-dark:#3d4b86;--glove:#fff}
+.christmas :is(.tools button,.contact :is(a,button),.feedback button):hover :is(svg,.glyph){animation:swing .6s ease}
 @keyframes swing{30%{transform:rotate(-11deg) scale(1.06)}65%{transform:rotate(8deg) scale(1.06)}100%{transform:none}}
 
-/* The pine branches in the corner are busy, so the row gets its own surface. */
-@media(min-width:791px) and (min-height:551px){.christmas .contact{background:var(--glass);border-radius:14px;backdrop-filter:blur(9px)}}
+/* Snow and pine branches are busy, so the row gets its own surface. */
+@media(min-width:791px) and (min-height:551px){:is(.christmas,.newyear) .contact{background:var(--glass);border-radius:14px;backdrop-filter:blur(9px)}}
 
 /* New Year: warm metal, and a single glint on hover. */
-.newyear #look,.newyear .contact a,.newyear #react-toggle,.newyear #homebase{color:var(--accent)}
-.newyear :is(.tools button,.contact a,#react-toggle,#homebase){position:relative}
-.newyear :is(.tools button,.contact a,#react-toggle,#homebase)::after{
+.newyear .contact :is(a,button),.newyear #react-toggle,.newyear #homebase{color:var(--accent)}
+.newyear :is(.tools button,.contact :is(a,button),#react-toggle,#homebase){position:relative}
+.newyear :is(.tools button,.contact :is(a,button),#react-toggle,#homebase)::after{
   content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;background:var(--shine);opacity:0;pointer-events:none;
   clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)
 }
-.newyear :is(.tools button,.contact a,#react-toggle,#homebase):is(:hover,:focus-visible)::after{animation:glint .7s ease-out}
+.newyear :is(.tools button,.contact :is(a,button),#react-toggle,#homebase):is(:hover,:focus-visible)::after{animation:glint .7s ease-out}
 @keyframes glint{0%{opacity:0;transform:scale(.2) rotate(-30deg)}45%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(.5) rotate(35deg)}}
 .newyear #details{box-shadow:0 5px 18px var(--lift),inset 0 0 0 1px #e8c47766}
 .for-newyear span::before{content:none!important}
@@ -125,20 +129,36 @@ dialog::backdrop{background:var(--veil)}
 .paused .halo canvas{animation-play-state:paused}
 @keyframes breathe{50%{opacity:.8}}
 
-/* ---- Environment menu ---- */
-.looks{position:relative}
-#look-menu{
-  position:absolute;top:calc(100% + 8px);right:0;z-index:8;min-width:172px;padding:6px;display:grid;gap:2px;
-  background:var(--panel);border:1px solid var(--edge);border-radius:16px;box-shadow:0 12px 34px var(--lift),0 2px 8px var(--lift);
-  transform-origin:80% 0;animation:open-menu .16s ease-out
+/* ---- One button for each effect ---- */
+.looks{display:flex;gap:2px;margin-right:4px;padding:2px;border-radius:15px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)}
+.tools .looks button{height:34px;width:36px;border-radius:13px}
+.tools .looks button[aria-pressed=true]{background:var(--cta);color:var(--on-cta);box-shadow:0 2px 8px var(--lift)}
+
+/* On a phone they share the second row with the menu. */
+@media(max-width:480px){
+  header nav{justify-content:flex-start;gap:clamp(9px,3.1vw,15px);font-size:clamp(13px,3.7vw,15px)}
+  .looks{position:absolute;right:4%;bottom:5px;margin:0;gap:0}
+  .tools .looks button{width:clamp(27px,8.4vw,34px);height:30px}
+  .tools .looks svg{width:17px;height:17px}
 }
-@keyframes open-menu{from{opacity:0;transform:translateY(-5px) scale(.97)}}
-.tools #look-menu button{display:grid;grid-template-columns:18px 1fr 16px;gap:11px;place-items:center start;width:100%;height:40px;padding:0 11px;border-radius:11px;text-align:left;font-size:14px;color:var(--ink)}
-.tools #look-menu button svg{width:18px;height:18px;color:var(--icon)}
-.tools #look-menu button svg:last-child{width:15px;height:15px;opacity:0;color:var(--accent)}
-.tools #look-menu [aria-checked=true]{font-weight:600}
-.tools #look-menu [aria-checked=true] svg{color:var(--accent);opacity:1!important}
-.tools #look-menu button::after{content:none}
+
+/* ---- Contact window ---- */
+#contact{width:min(560px,94vw)}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 15px;margin-top:14px;padding:16px 18px;border:1px solid var(--hair);border-radius:18px;background:var(--panel)}
+.card.chosen{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 24px var(--lift);animation:arrive .32s ease-out}
+@keyframes arrive{from{transform:translateY(7px);opacity:.3}}
+.badge{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:var(--light);color:var(--accent)}
+.badge svg{width:25px;height:25px}
+.card small{display:block;color:var(--muted);font-size:13px}
+.card strong{display:block;font-size:clamp(15px,4.1vw,19px);letter-spacing:-.015em;overflow-wrap:anywhere;user-select:all}
+.acts{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.acts :is(a,button){display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:20px;font-size:14px;font-weight:600}
+.acts a{background:var(--cta);color:var(--on-cta)}
+.acts a:hover{background:var(--cta-hover)}
+.acts button{border:1px solid var(--hair);color:var(--accent);min-width:98px;justify-content:center}
+.acts button:hover{background:var(--light)}
+.acts svg{width:15px;height:15px}
+@media(max-width:480px){.card{padding:14px;gap:4px 12px}.badge{width:40px;height:40px;border-radius:12px}.acts{grid-column:1/-1}}
 
 /* ---- Tooltip ---- */
 #tip{
@@ -147,5 +167,5 @@ dialog::backdrop{background:var(--veil)}
   box-shadow:0 4px 14px var(--lift);animation:tip .14s ease-out
 }
 @keyframes tip{from{opacity:0;transform:translateY(3px)}}
-@media(forced-colors:active){#tip,#look-menu{border:1px solid CanvasText}}
-@media print{.fireworks,.halo,#tip,.contact{display:none}}
+@media(forced-colors:active){#tip,.looks [aria-pressed=true]{border:1px solid CanvasText}}
+@media print{.fireworks,.wishes,.halo,#tip,.contact{display:none}}

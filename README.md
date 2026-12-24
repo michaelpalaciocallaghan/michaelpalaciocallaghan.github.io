@@ -1,4 +1,4 @@
-# Michael Palacio · Portfolio v24
+# Michael Palacio · Portfolio v26
 
 ## Publish on GitHub Pages
 
@@ -9,21 +9,31 @@ The counters are already hosted at https://alex-orbit-folio-8d754.esteemedreed8.
 ## How counting works
 
 - Each page load records a visit. Reloads and automated page loads can count. Building changes, themes and polling leave visits unchanged.
-- Reactions are anonymous. Each deliberate tap adds one, even when the same person taps again. People can see totals without an account. These totals cannot identify individual visitors.
+- Reactions are anonymous, and each person can add every icon once. The browser remembers which icons were used (`mp.given.v1` in local storage), because the server keeps no record of people. Another browser or device, or cleared site data, counts as a new person.
 - The page refreshes the totals every five seconds while visible, on focus and when the connection returns. The same database serves both sites. Old browser totals were never combined into the new database.
 - A failed action shows a pending state. Keep the tab open so it can retry. Each action has a random receipt, which prevents duplicate increments during retries. Unsent actions are retried for up to 12 hours in the tab session.
 
 ## Looks
 
-There are three environments (Normal, Christmas and New Year), each with a light and a dark theme.
+There are three environments (Normal, Christmas and New Year), each with a light and a dark theme. The visitor's own date picks one:
 
-- `dist/environment.js` lists the six looks: artwork, selection glow and firework colours. New visitors start in Christmas; change the fallback there when the season ends.
+| Dates | Environment |
+| --- | --- |
+| 22 to 26 December | Christmas |
+| 27 December to 15 January | New Year |
+| All other dates | Normal |
+
+The three effect buttons in the header are always there. A visitor's choice lasts for that browser tab, and ends early if the calendar moves to another environment. The light or dark theme is remembered between visits. The dates are in `season()` in `dist/environment.js`, and the year in the greeting updates itself.
+
+- `dist/environment.js` lists the six looks: artwork, selection glow and firework colours.
 - `dist/theme.css` holds every page colour as a token, with one block per look.
 - `dist/halo.js` paints the glow from each building's outline, so it always fits the building.
-- `dist/fireworks.js` runs the New Year sky, and `dist/outdoors.js` runs the lights, snow and foliage in one shared loop.
-- `tools/bake-scenes.py` creates the images in `dist/night` and `dist/newyear` from the daytime artwork. Run it again only if you replace a `campus` image. It needs Python with Pillow, NumPy and OpenCV.
+- `dist/fireworks.js` runs the New Year sky, `dist/wishes.js` writes the two greetings in sparks (texts and times are at the top of the file), and `dist/outdoors.js` runs the lights, snow, confetti and falling leaves in one shared loop.
+- `dist/sway.js` moves the trees of the selected building with a small WebGL shader. Without WebGL 2 the picture stays still.
+- Icons named `c-…` and `n-…` in `dist/index.html` replace the plain icon of the same name in Christmas and New Year.
+- `tools/bake-scenes.py` creates `dist/night` from the daytime artwork. `tools/bake-winter.py` creates `dist/winter/night` from the Christmas artwork, and `dist/newyear` from the same artwork without its decorations. `tools/bake-details.py` creates `dist/ground` (the land behind the Normal look, and the masks that blend each building into the ground) and `dist/lights.js` (where the fairy lights are). Run them again only if you replace a `campus` or `winter` image. They need Python with Pillow, NumPy and OpenCV.
 
-The Christmas greeting font contains only the letters in "Merry Christmas!". The New Year font contains the letters of its greeting and all digits, so the year can be changed in `dist/index.html`.
+The Christmas greeting font contains only the letters in "Merry Christmas!". The New Year font has all Latin letters and digits, so the greetings can be changed.
 
 ## Editing and tests
 

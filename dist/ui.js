@@ -9,10 +9,24 @@ const make=(tag,text,parent,cls)=>{
  parent.append(node)
  return node
 }
+// The festive looks have their own drawing for many icons. Every <use> keeps its
+// plain name in data-icon, so it can change with the look.
+const drawing=name=>{
+ const special={christmas:'c-',newyear:'n-'}[Look.environment]+name
+ return document.getElementById(special)?special:name
+}
+const setIcon=(use,name)=>{
+ use.dataset.icon=name
+ const href='#'+drawing(name)
+ if(use.getAttribute('href')!==href)use.setAttribute('href',href)
+}
+function dressIcons(){
+ for(const use of document.querySelectorAll('body>:not(.defs) use'))setIcon(use,use.dataset.icon||use.getAttribute('href').slice(1))
+}
 const icon=id=>{
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
  const use=document.createElementNS(svg.namespaceURI,'use')
- use.setAttribute('href','#'+id)
+ setIcon(use,id)
  svg.setAttribute('aria-hidden','true')
  svg.append(use)
  return svg
@@ -65,10 +79,9 @@ function select(i,immediate=false){
  const idx=current(),story=stories[idx]
  loadLarge(idx)
  Halo.show(chapters[idx].halo,chapters[idx].img,idx)
- $('.hint').style.visibility=home?'hidden':''
  $('#chapter time').textContent=story.period
  $('#city').textContent=story.setting
- $('#chapter use').setAttribute('href',home?'#house':idx?'#building':'#cap')
+ setIcon($('#chapter use'),home?'house':idx?'building':'cap')
  $('h1').textContent=story.org
  $('#role').textContent=story.role
  $('#details span').textContent=home?'My workspace':'My experience'
@@ -86,6 +99,8 @@ function select(i,immediate=false){
    stop.setAttribute('aria-pressed',on)
   }
  }
+ // Vermont is a winter picture in every look, so Normal gives it snowy land.
+ document.documentElement.classList.toggle('snowfield',idx===1)
  world.classList.toggle('transitioning',position!==destination)
  layout();run()
 }
@@ -140,7 +155,7 @@ function layout(){
   node.style.top=(y+width*(canvasHeight-roof-ground)/3072)+'px'
   node.style.zIndex=String(Math.round(depth*100))
   // Fireworks sit behind the buildings, so distant ones stay nearly solid.
-  const far0=Look.environment==='newyear'?.8:.46
+  const far0=Look.environment==='newyear'?.84:.46
   node.style.opacity=String(far0+(1-far0)*(.5*depth+.5*priority))
  }
 }
@@ -245,44 +260,67 @@ document.addEventListener('click',e=>{
 })
 $('#mode').onclick=()=>changeLook(wanted[0],wanted[1]==='dark'?'light':'dark')
 
-const looks=$('#look-menu'),lookButton=$('#look')
+// One button for each effect. A choice made here outlasts the date until the tab closes.
+const looks=$('.looks')
 for(const [id,{label,icon:glyph}] of Object.entries(Look.environments)){
  const b=make('button','',looks)
  b.type='button';b.dataset.look=id
- b.setAttribute('role','menuitemradio')
+ b.dataset.tip=label+(id==='normal'?' view':' effect')
+ b.setAttribute('aria-label',b.dataset.tip)
  b.append(icon(glyph))
- make('span',label,b)
- b.append(icon('check'))
- b.onclick=()=>{openLooks(false);changeLook(id,wanted[1])}
+ b.onclick=()=>{Look.choose(id);changeLook(id,wanted[1])}
 }
-function openLooks(open){
- const inside=looks.contains(document.activeElement)
- looks.hidden=!open
- lookButton.setAttribute('aria-expanded',open)
- if(open)looks.querySelector('[aria-checked=true]').focus({preventScroll:true})
- else if(inside)lookButton.focus({preventScroll:true})
+// Follow the calendar while the page stays open, for example past midnight.
+function followDate(){
+ const next=Look.chosen||Look.season()
+ if(!document.hidden&&next!==wanted[0])changeLook(next,wanted[1])
 }
-lookButton.onclick=()=>openLooks(looks.hidden)
-document.addEventListener('pointerdown',e=>{if(!looks.hidden&&!e.target.closest('.looks'))openLooks(false)})
-looks.parentNode.addEventListener('focusout',e=>{if(!looks.hidden&&e.relatedTarget&&!looks.parentNode.contains(e.relatedTarget))openLooks(false)})
-looks.addEventListener('keydown',e=>{
- const items=Array.from(looks.children),i=items.indexOf(document.activeElement)
- const move={ArrowDown:i+1,ArrowRight:i+1,ArrowUp:i-1,ArrowLeft:i-1,Home:0,End:items.length-1}
- if(e.key==='Escape'){e.preventDefault();openLooks(false)}
- else if(Object.hasOwn(move,e.key)){e.preventDefault();items[(move[e.key]+items.length)%items.length].focus()}
-})
+setInterval(followDate,30000)
+document.addEventListener('visibilitychange',followDate)
 function describeLook(){
- const dark=Look.theme==='dark',{label,icon:glyph}=Look.environments[Look.environment]
- const mode=$('#mode')
+ const dark=Look.theme==='dark',mode=$('#mode')
  mode.dataset.tip=dark?'Switch to light theme':'Switch to dark theme'
  mode.setAttribute('aria-label',mode.dataset.tip)
- mode.querySelector('use').setAttribute('href',dark?'#sun':'#moon')
- lookButton.setAttribute('aria-label','Environment: '+label)
- lookButton.querySelector('use').setAttribute('href','#'+glyph)
- for(const b of looks.children)b.setAttribute('aria-checked',b.dataset.look===Look.environment)
+ setIcon(mode.querySelector('use'),dark?'sun':'moon')
+ for(const b of looks.children)b.setAttribute('aria-pressed',b.dataset.look===Look.environment)
+ dressIcons()
+}
+{
+ const now=new Date()
+ $('.for-newyear b').textContent=now.getFullYear()+(now.getMonth()>5?1:0)
 }
 describeLook()
 for(const b of document.querySelectorAll('[data-show]'))b.onclick=()=>document.getElementById(b.dataset.show).showModal()
+// The booking page gets a window of its own. On a small screen it is a new tab.
+$('#meet').onclick=e=>{
+ if(innerWidth<900||e.ctrlKey||e.metaKey||e.shiftKey)return
+ e.preventDefault()
+ const w=Math.min(1080,screen.availWidth-80),h=Math.min(820,screen.availHeight-80)
+ open(e.currentTarget.href,'_blank','noopener,noreferrer,popup,width='+w+',height='+h+',left='+Math.round((screen.availWidth-w)/2)+',top='+Math.round((screen.availHeight-h)/2))
+}
+// Email and phone show the address and the number first, then what to do with them.
+for(const b of document.querySelectorAll('[data-reach]'))b.onclick=()=>{
+ for(const card of document.querySelectorAll('.card'))card.classList.toggle('chosen',card.dataset.card===b.dataset.reach)
+ $('#contact').showModal()
+ $('.card.chosen a').focus({preventScroll:true})
+}
+let copyTimer
+for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{
+ const value=b.dataset.copy,text=b.querySelector('span'),status=$('#copied')
+ let done=true
+ try{await navigator.clipboard.writeText(value)}
+ catch{
+  // Without clipboard access, leave the text selected so it can be copied by hand.
+  getSelection().selectAllChildren(b.closest('.card').querySelector('strong'))
+  done=document.execCommand('copy')
+ }
+ clearTimeout(copyTimer)
+ for(const other of document.querySelectorAll('[data-copy]')){other.querySelector('span').textContent='Copy';setIcon(other.querySelector('use'),'copy')}
+ text.textContent=done?'Copied':'Selected'
+ status.textContent=done?value+' copied':value+' selected'
+ if(done)setIcon(b.querySelector('use'),'done')
+ copyTimer=setTimeout(()=>{text.textContent='Copy';setIcon(b.querySelector('use'),'copy');status.textContent=''},2200)
+}
 for(const modal of document.querySelectorAll('dialog')){
  modal.addEventListener('click',e=>{
   if(e.target!==modal)return
@@ -336,6 +374,18 @@ stories.slice(0,5).forEach(({org,role,period},i)=>{
   showDetail(i,false,$('#details'))
  }
 })
+// Thin out the ground at the foot of each building, so it blends into the land
+// behind it. Without the mask the picture just keeps its own edge.
+function blendGround(){
+ for(const [i,{building}] of chapters.entries()){
+  const mask=new Image(),src=new URL('ground/'+(Look.festive?'snow-':'lawn-')+i+'.webp',document.baseURI).href
+  mask.crossOrigin='anonymous'
+  building.dataset.ground=src
+  mask.onload=()=>{if(building.dataset.ground===src)building.style.setProperty('--foot','url("'+src+'")')}
+  mask.src=src
+ }
+}
+blendGround()
 select(0,true)
 
 document.addEventListener('lookchange',()=>{
@@ -343,6 +393,7 @@ document.addEventListener('lookchange',()=>{
   const src=asset(i,i!==current())
   if(img.getAttribute('src')!==src)img.src=src
  }
+ blendGround()
  document.querySelectorAll('#history img').forEach((img,i)=>{img.src=asset(i,true)})
  const idx=current()
  Halo.show(chapters[idx].halo,chapters[idx].img,idx)

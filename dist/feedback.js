@@ -40,7 +40,7 @@
     svg.setAttribute('aria-hidden','true')
     svg.setAttribute('class','glyph')
     const use=document.createElementNS(ns,'use')
-    use.setAttribute('href','#'+key)
+    setIcon(use,key)
     svg.append(use)
     return svg
   }
@@ -90,6 +90,15 @@
   const note=dock.querySelector('#sync-note')
   const keys=['visit',...options.map(([k])=>k)]
   const rows=new Map()
+  // One of each reaction per person. The server keeps no record of people, so
+  // this browser remembers which ones it has sent.
+  const given='mp.given.v1',mine=new Set()
+  function recall(){
+    try{for(const k of JSON.parse(localStorage.getItem(given)||'[]'))if(keys.includes(k))mine.add(k)}catch{}
+  }
+  const remember=()=>{try{localStorage.setItem(given,JSON.stringify([...mine]))}catch{}}
+  recall()
+  window.addEventListener('storage',e=>{if(e.key===given){recall();render()}})
   let totals=null,reading=false,sending=false,revision=0,timer,notice
   const outbox='mp.unsent.v23'
   const queue=[]
@@ -116,14 +125,20 @@
     const pending=Object.create(null)
     for(const item of queue)pending[item.kind]=(pending[item.kind]||0)+1
     let visible=false
-    for(const [key,{name,row,label}] of rows){
+    for(const [key,{name,row,label,choice}] of rows){
       const count=(totals?.[key]||0)+(pending[key]||0)
       row.hidden=count===0
       if(count)visible=true
       label.textContent=compact(count)
-      row.dataset.tip=name+' · '+full.format(count)+(pending[key]?' · saving':'')+'. Add one more'
+      row.dataset.tip=name+' · '+full.format(count)+(pending[key]?' · saving':'')+(mine.has(key)?' · You added this':'. Add yours')
       row.setAttribute('aria-label',row.dataset.tip)
       row.classList.toggle('saving',!!pending[key])
+      for(const b of [row,choice]){
+        b.classList.toggle('mine',mine.has(key))
+        b.setAttribute('aria-disabled',mine.has(key))
+      }
+      choice.dataset.tip=name+(mine.has(key)?' · You added this':'')
+      choice.setAttribute('aria-label',choice.dataset.tip)
     }
     list.hidden=!visible
   }
@@ -142,7 +157,7 @@
     const label=document.createElement('span')
     row.append(glyph(key),label)
     list.append(row)
-    rows.set(key,{name,row,label})
+    rows.set(key,{name,row,label,choice})
     choice.onclick=()=>{setPicker(false,true);add(key)}
     row.onclick=()=>add(key)
   }
@@ -208,7 +223,7 @@
       while(queue.length){
         const item=queue[0]
         if(Date.now()-item.created>43200000){
-          queue.shift();storeQueue();render();showNote('An unsent action expired.',true);continue
+          queue.shift();storeQueue();mine.delete(item.kind);remember();render();showNote('An unsent action expired.',true);continue
         }
         const result=await request(item)
         failures=0
@@ -226,6 +241,17 @@
     }
   }
   function add(kind){
+    if(kind!=='visit'){
+      recall()
+      if(mine.has(kind)){
+        const {name,row}=rows.get(kind)
+        message.textContent='You already added '+name
+        showNote('You already added this one',true)
+        reveal(row)
+        return
+      }
+      mine.add(kind);remember()
+    }
     revision++
     queue.push({kind,id:crypto.randomUUID(),created:Date.now()})
     storeQueue()

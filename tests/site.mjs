@@ -28,6 +28,12 @@ const list={toggle(){}},page={
 }
 const looks=vm.runInNewContext(read('environment.js')+';Look',{document:page,localStorage:{getItem:()=>null,setItem(){}},Event:class{}})
 assert.deepEqual(Object.keys(looks.environments),['normal','christmas','newyear'])
+// The calendar, including both ends of each period.
+for(const [y,m,d,want] of [[2026,12,21,'normal'],[2026,12,22,'christmas'],[2026,12,26,'christmas'],[2026,12,27,'newyear'],
+  [2026,12,31,'newyear'],[2027,1,1,'newyear'],[2027,1,15,'newyear'],[2027,1,16,'normal'],[2027,7,4,'normal']])
+  assert.equal(looks.season(new Date(y,m-1,d,12)),want,[y,m,d].join('-'))
+// Every festive icon replaces a plain one.
+for(const id of ids.filter(id=>/^[cn]-/.test(id)))assert(ids.includes(id.slice(2)),'No plain icon for '+id)
 for(const [name,environment] of Object.entries(looks.environments)){
   assert(ids.includes(environment.icon))
   for(const theme of ['light','dark']){
@@ -35,7 +41,14 @@ for(const [name,environment] of Object.entries(looks.environments)){
     assert(bar&&halo.rim.length&&halo.bloom.length&&halo.pool&&halo.strength,name+' '+theme)
     assert.equal(art.bounds.length,6)
     for(let i=0;i<6;i++){exists(art.large(i));exists(art.thumb(i))}
+    for(let i=0;i<6;i++)exists('ground/'+(name==='normal'?'lawn-':'snow-')+i+'.webp')
     if(name==='newyear')assert(environment[theme].sparks.length>2)
   }
 }
-console.log('Passed script syntax, '+local.length+' page links, stylesheets, icons and artwork for all six looks')
+// The painted lights: x, y pairs inside the 1536 px artwork, for both festive looks.
+const bulbs=vm.runInNewContext(read('lights.js')+';Bulbs')
+for(const name of ['christmas','newyear']){
+  assert.equal(bulbs[name].length,6)
+  for(const spots of bulbs[name])assert(spots.length>100&&spots.length%2===0&&spots.every(v=>v>=0&&v<1536),'Lights: '+name)
+}
+console.log('Passed script syntax, '+local.length+' page links, stylesheets, icons, dates and artwork for all six looks')

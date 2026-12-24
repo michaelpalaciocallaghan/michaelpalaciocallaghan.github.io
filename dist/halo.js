@@ -40,10 +40,19 @@ const Halo=(()=>{
     ctx.fillStyle=ground
     ctx.fillRect(-w/2,-w/2,w,w)
     ctx.restore()
+    // Light gathers around the roofline and thins out on the way down, so the
+    // trees, the people and the ground sit in the scene without an outline.
+    const glow=layer(img,bounds,w,h,pad,pad*.42,2,bloom),g=glow.getContext('2d')
+    g.globalAlpha=.5
+    g.drawImage(layer(img,bounds,w,h,pad,pad*.1,1,rim),0,0)
+    g.globalAlpha=1
+    g.globalCompositeOperation='destination-in'
+    const fall=g.createLinearGradient(0,pad*SCALE,0,base)
+    fall.addColorStop(0,'#000');fall.addColorStop(.3,'#000d');fall.addColorStop(.68,'#0005');fall.addColorStop(1,'#0002')
+    g.fillStyle=fall
+    g.fillRect(0,0,w,h)
     ctx.globalAlpha=strength
-    ctx.drawImage(layer(img,bounds,w,h,pad,pad*.36,2,bloom),0,0)
-    ctx.globalAlpha=Math.min(1,strength+.1)
-    ctx.drawImage(layer(img,bounds,w,h,pad,pad*.055,2,rim),0,0)
+    ctx.drawImage(glow,0,0)
     return c
   }
   function attach(node){

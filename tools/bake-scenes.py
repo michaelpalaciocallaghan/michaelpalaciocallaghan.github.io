@@ -1,8 +1,8 @@
-"""Bake the evening versions of the buildings and the New Year skylines.
+"""Bake the evening versions of the buildings.
 
     python tools/bake-scenes.py [--only 0,3]
 
-Reads dist/campus*.webp and writes dist/night and dist/newyear. The lighting is
+Reads dist/campus*.webp and writes dist/night. The lighting is
 baked once here, so the page pays nothing for it at runtime. Needs Pillow,
 NumPy and OpenCV. The website itself does not need Python.
 """
@@ -169,77 +169,10 @@ def night(index):
     a = np.where(alpha < .035, 0, alpha)
     return Image.fromarray((np.dstack([out, a]) * 255 + .5).astype(np.uint8), 'RGBA')
 
-def ramp(stops, n):
-    pos = [s[0] for s in stops]
-    rgb = np.array([[int(s[1][i:i + 2], 16) for i in (1, 3, 5)] for s in stops], np.float32)
-    x = np.linspace(0, 1, n)
-    return np.stack([np.interp(x, pos, rgb[:, k]) for k in range(3)], -1).astype(np.float32)
-
-def skyline(dark):
-    """A hazy waterfront city, far enough away to stay behind the buildings."""
-    rng = np.random.default_rng(2027)
-    w, h, line = 1672, 941, 545
-    img = np.zeros((h, w, 3), np.float32)
-    if dark:
-        sky = [(0, '#050916'), (.45, '#0c1530'), (.76, '#1f2344'), (.92, '#463548'), (1, '#6d4c46')]
-        layers = [('#35304a', 150, 5, .30), ('#1f2340', 112, 3, .62), ('#12182e', 74, 2, 1)]
-    else:
-        sky = [(0, '#a9bfe0'), (.42, '#cbd5ea'), (.72, '#efe2da'), (.9, '#fbdfb8'), (1, '#fbd5a0')]
-        layers = [('#e9cfb4', 150, 5, 0), ('#d3bfb4', 112, 3, .25), ('#b5abb2', 74, 2, .5)]
-    img[:line] = ramp(sky, line)[:, None]
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    if dark:
-        for _ in range(230):
-            x, y = rng.integers(4, w - 4), int(rng.random() ** 1.5 * 360) + 3
-            img[y, x] += rng.uniform(30, 150)
-        img[:line] = cv2.GaussianBlur(img, (0, 0), .6)[:line]
-    for hexa, tall, soft, lights in layers:
-        colour = np.array([int(hexa[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
-        mask, lamps = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
-        x = -20
-        while x < w:
-            bw = int(rng.integers(13, 40))
-            # Lower in the middle, where the selected building stands.
-            shape = .42 + .58 * abs((x + bw / 2) / w - .5) * 2
-            bh = int(tall * shape * (.34 + .8 * rng.random() ** 1.7))
-            mask[line - bh:line, max(0, x):max(0, x + bw)] = 1
-            if rng.random() < .22:
-                mask[line - bh - int(rng.integers(8, 26)):line - bh, max(0, x + bw // 2 - 1):max(0, x + bw // 2 + 1)] = 1
-            if rng.random() < .35 and bw > 28:
-                mask[line - bh - 9:line - bh, max(0, x + 7):max(0, x + bw - 7)] = 1
-            for wy in range(line - bh + 6, line - 4, 7):
-                for wx in range(max(1, x + 4), min(w - 2, x + bw - 4), 6):
-                    if rng.random() < .30:
-                        lamps[wy:wy + 2, wx:wx + 2] = rng.uniform(.35, 1)
-            x += bw + int(rng.integers(-6, 9))
-        mask = cv2.GaussianBlur(mask, (0, 0), 1.1 + soft * .55)
-        lamps = cv2.GaussianBlur(lamps, (0, 0), 1.25 + soft * .2) * mask * 1.9
-        haze = np.clip((line - yy) / tall, 0, 1)[..., None] * .35 + .65
-        img = img * (1 - mask[..., None] * haze) + colour * mask[..., None] * haze
-        img += lamps[..., None] * np.array([255, 196, 118], np.float32) * lights * (1 if dark else .5)
-    # Still water: the city again, stretched and softened, fading to the footer.
-    depth = h - line
-    src = line - 1 - (np.arange(depth) * .82).astype(int)
-    mirror = cv2.GaussianBlur(img[np.clip(src, 0, line - 1)], (0, 0), sigmaX=5, sigmaY=13)
-    grain = cv2.GaussianBlur(rng.normal(0, 1, (depth, w)).astype(np.float32), (0, 0), sigmaX=34, sigmaY=1.1)
-    ripple = 1 + grain * .34 * np.linspace(1, .12, depth)[:, None]
-    base = ramp([(0, '#33304a'), (.35, '#141a30'), (1, '#0a0f20')] if dark else
-                [(0, '#f3dcc0'), (.35, '#f3ebe2'), (1, '#f8f5f0')], depth)[:, None]
-    mix = np.linspace(.72, 0, depth)[:, None, None] ** 1.35
-    img[line:] = (mirror * mix + base * (1 - mix)) * ripple[..., None]
-    glow = np.exp(-((yy - line) / 60) ** 2)[..., None]
-    img += glow * (np.array([64, 38, 14]) if dark else np.array([20, 12, 0]))
-    img += rng.normal(0, .9, (h, w, 1))  # dither, so gradients never band
-    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGB')
-
 def main():
     args = argparse.ArgumentParser()
-    args.add_argument('--only', default='0,1,2,3,4,5,sky')
+    args.add_argument('--only', default='0,1,2,3,4,5')
     for item in args.parse_args().only.split(','):
-        if item == 'sky':
-            for name in ('light', 'dark'):
-                skyline(name == 'dark').save(DIST / f'newyear/{name}.webp', quality=84, method=6)
-            continue
         image = night(int(item))
         image.save(DIST / f'night/{item}.webp', quality=84, alpha_quality=92, method=6)
         size = Image.open(DIST / f'thumbs/{item}.webp').size

@@ -8,32 +8,45 @@ const Look=(()=>{
   const daylight={large:i=>'campus'+i+'.webp',thumb:i=>'thumbs/'+i+'.webp',bounds:regular}
   const evening={large:i=>'night/'+i+'.webp',thumb:i=>'night/thumbs/'+i+'.webp',bounds:regular}
   const winter={large:i=>'winter/'+i+'.webp',thumb:i=>'winter/thumbs/'+i+'.webp',bounds:snowy}
+  const winterNight={large:i=>'winter/night/'+i+'.webp',thumb:i=>'winter/night/thumbs/'+i+'.webp',bounds:snowy}
+  // The same snow without Santa, wreaths and garlands. See tools/bake-winter.py.
+  const eve=time=>({large:i=>'newyear/'+time+'/'+i+'.webp',thumb:i=>'newyear/'+time+'/thumbs/'+i+'.webp',bounds:snowy})
   // halo: a crisp rim, a wide bloom (left to right), and the pool on the ground.
   const environments={
     normal:{
       label:'Normal',icon:'building',
-      light:{art:daylight,bar:'#d7eaff',halo:{rim:['#ffffff'],bloom:['#6f7f96','#8c9ab0','#6f7f96'],pool:'#40516b',strength:.8}},
+      light:{art:daylight,bar:'#d7eaff',halo:{rim:['#ffffff'],bloom:['#6f7f96','#8c9ab0','#6f7f96'],pool:'#4c5a34',strength:.62}},
       dark:{art:evening,bar:'#0b1626',halo:{rim:['#e6eefb'],bloom:['#7fa5da','#b9cdea','#7fa5da'],pool:'#7da3d8',strength:.74}}
     },
     christmas:{
       label:'Christmas',icon:'tree',
       light:{art:winter,bar:'#d7e6f8',halo:{rim:['#ffffff'],bloom:['#d6434f','#fff6ea','#23946a'],pool:'#6d86a8',strength:.82}},
-      dark:{art:winter,bar:'#071634',halo:{rim:['#ffe7bd'],bloom:['#e65f4c','#ffc06a','#58b487'],pool:'#b97a3a',strength:.8}}
+      dark:{art:winterNight,bar:'#071634',halo:{rim:['#ffe7bd'],bloom:['#e65f4c','#ffc06a','#58b487'],pool:'#b97a3a',strength:.8}}
     },
     newyear:{
-      label:'New Year',icon:'sparkles',
-      light:{art:daylight,bar:'#b4c6e4',halo:{rim:['#fff9e8'],bloom:['#c08a24','#aeb4c0','#c08a24'],pool:'#a9803a',strength:.86},
-        sparks:['#a86f0c','#8d5a12','#b0475f','#5f6f8f','#c08a24']},
-      dark:{art:evening,bar:'#060a18',halo:{rim:['#fff1c9'],bloom:['#dda43a','#f8e6bd','#dda43a'],pool:'#e2b25a',strength:.84},
-        sparks:['#ffcb61','#ffe7b8','#dfe8ff','#ff9f8c','#93bcff']}
+      label:'New Year',icon:'firework',
+      light:{art:eve('day'),bar:'#a9c3ec',halo:{rim:['#fffdf6'],bloom:['#e0a83c','#fff4dc','#e0a83c'],pool:'#8a86b4',strength:.8},
+        sparks:['#ffe9a6','#ffffff','#e8175d','#6d28d9','#ff7a00','#0b5fc4']},
+      dark:{art:eve('night'),bar:'#04081c',halo:{rim:['#ffeabf'],bloom:['#dda43a','#f8e6bd','#dda43a'],pool:'#a9855f',strength:.72},
+        sparks:['#ffc65c','#f4f6ff','#ff5f7e','#6fb4ff','#c58bff','#5fe3b4']}
     }
   }
   const root=document.documentElement
-  const read=key=>{try{return localStorage.getItem(key)}catch{return null}}
-  const save=(key,value)=>{try{localStorage.setItem(key,value)}catch{}}
-  // Visitors who switched Christmas off in an earlier version keep that choice.
-  let environment=read('environment')||(read('christmas')==='false'?'normal':'christmas')
-  if(!Object.hasOwn(environments,environment))environment='christmas'
+  const read=(key,store='localStorage')=>{try{return window[store].getItem(key)}catch{return null}}
+  const save=(key,value,store='localStorage')=>{try{window[store].setItem(key,value)}catch{}}
+  // The calendar picks the environment, using the visitor's own date:
+  // Christmas from 22 to 26 December, New Year from 27 December to 15 January.
+  function season(date=new Date()){
+    const day=(date.getMonth()+1)*100+date.getDate()
+    return day>=1222&&day<=1226?'christmas':day>=1227||day<=115?'newyear':'normal'
+  }
+  // A visitor can try another one. That choice lasts for this browser tab, and
+  // ends early if the calendar moves on. The next visit follows the date again.
+  function chosen(){
+    const [id,during]=(read('effect','sessionStorage')||'').split('@')
+    return Object.hasOwn(environments,id)&&during===season()?id:null
+  }
+  let environment=chosen()||season()
   let theme=read('theme')==='dark'?'dark':'light'
   function paint(){
     root.classList.toggle('christmas',environment==='christmas')
@@ -54,10 +67,13 @@ const Look=(()=>{
     at:(env,mode)=>environments[env][mode],
     // Every look gives a building the same footprint on the page.
     footprint:snowy,
+    season,
+    get chosen(){return chosen()},
+    choose(env){save('effect',env+'@'+season(),'sessionStorage')},
     set(env,mode){
       if(env===environment&&mode===theme)return
       environment=env;theme=mode
-      save('environment',env);save('theme',mode)
+      save('theme',mode)
       paint()
       document.dispatchEvent(new Event('lookchange'))
     }
