@@ -1,26 +1,7 @@
-import {DatabaseSync} from 'node:sqlite'
+import {memoryDb} from './memory-db.mjs'
 import {counts} from '../worker/counts.js'
-import fs from 'node:fs'
 import assert from 'node:assert/strict'
-const sqlite=new DatabaseSync(':memory:')
-sqlite.exec(fs.readFileSync(new URL('../drizzle/0000_ambitious_risque.sql',import.meta.url),'utf8'))
-const db={
-  prepare(sql){
-    const stmt=sqlite.prepare(sql)
-    return {
-      bind(...v){this.args=v;return this},
-      all(){return {success:true,results:stmt.all(...(this.args||[]))}}
-    }
-  },
-  batch(stmts){
-    sqlite.exec('BEGIN')
-    try{
-      const out=stmts.map(s=>s.all())
-      sqlite.exec('COMMIT')
-      return out
-    }catch(e){sqlite.exec('ROLLBACK');throw e}
-  }
-}
+const db=memoryDb()
 const origin='https://michaelpalaciocallaghan.github.io'
 const send=(body,method=body?'POST':'GET',site=origin)=>counts(new Request('https://portfolio.example/api/counts',{
   method,body:JSON.stringify(body),headers:{Origin:site}

@@ -1,4 +1,4 @@
-// Outdoor effects share a single transparent canvas. Coordinates are in the
+// Outdoor effects share one animation loop. Coordinates are in the
 // 1536 x 1024 illustration space. Window lines and building pixels stay fixed.
 ;(() => {
   const canvas = document.createElement('canvas')
@@ -164,7 +164,7 @@
   }
 
   // Anchors in 512px artwork coordinates. Keep all masonry and signage still.
-  const festiveScenes=[
+  const christmasScenes=[
     {
       strings:[[46,55,227,85,21],[226,67,358,68,18,-22],[376,109,502,130,16],[208,206,294,202,11,5],[304,202,377,209,9,4]],
       windows:[[122,171,16],[183,171,15],[287,158,26],[335,239,13],[117,245,18]],
@@ -191,33 +191,57 @@
       trees:[[70,16,229,54],[357,164,78,21]],boughs:[[65,45],[31,138],[328,223]]
     }
   ]
-  const bulb=document.createElement('canvas')
-  bulb.width=bulb.height=64
-  const lamp=bulb.getContext('2d')
-  const halo=lamp.createRadialGradient(32,32,0,32,32,32)
-  for(const [pos,color] of [[0,'#fffed5'],[.14,'#fff4a4da'],[.39,'#ffb33086'],[1,'#ff991000']])halo.addColorStop(pos,color)
-  lamp.fillStyle=halo
-  lamp.fillRect(0,0,64,64)
+  // New Year lights follow the rooflines and canopies of the everyday artwork.
+  // Here the anchors use its full 1536px coordinates: x, y, x2, y2, lamps, bend.
+  const newYearScenes=[
+    [[10,346,140,188,9],[140,188,690,278,28],[640,234,1088,264,24,-54],[1126,352,1504,412,20],[634,656,1122,666,26,-7]],
+    [[216,318,820,173,32],[820,173,1034,318,13],[898,352,1190,304,15],[1290,312,1450,486,12],[52,560,316,534,14]],
+    [[45,412,300,60,20],[300,60,440,30,8,-9],[440,30,1376,198,46],[345,460,745,488,21],[745,488,1282,533,27]],
+    [[130,288,278,266,8],[284,184,387,168,6],[508,250,1004,185,25],[1006,144,1360,85,19],[1360,85,1446,270,11],[1448,302,1511,437,8],[36,405,150,385,7],[390,592,1004,552,31]],
+    [[34,458,228,117,20],[228,117,473,165,13],[473,150,505,103,3],[505,103,588,122,5],[588,168,948,240,18],[905,180,998,124,6],[998,124,1253,188,14],[1253,262,1476,308,12],[612,333,1235,426,32]],
+    [[270,499,862,498,30],[735,374,937,202,14],[937,202,1140,384,14],[1097,539,1466,539,19]]
+  ].map(strings=>({
+    strings:strings.map(([x,y,x2,y2,n,bend=0])=>[x/3,y/3,x2/3,y2/3,n,bend/3]),windows:[],trees:[],boughs:[]
+  }))
+  function lampSprite(stops){
+    const c=document.createElement('canvas')
+    c.width=c.height=64
+    const lamp=c.getContext('2d')
+    const halo=lamp.createRadialGradient(32,32,0,32,32,32)
+    for(const [pos,color] of stops)halo.addColorStop(pos,color)
+    lamp.fillStyle=halo
+    lamp.fillRect(0,0,64,64)
+    return c
+  }
+  const bulb=lampSprite([[0,'#fffed5'],[.14,'#fff4a4da'],[.39,'#ffb33086'],[1,'#ff991000']])
+  const gold=lampSprite([[0,'#fffdf2'],[.13,'#ffe9a8f0'],[.34,'#f3bd4d90'],[1,'#e2a22a00']])
+  const silver=lampSprite([[0,'#ffffff'],[.13,'#f4f7ffee'],[.34,'#c3d0ea85'],[1,'#a9bbe000']])
 
-  const lights=festiveScenes.map((site,i)=>{
+  function rig(sites){
+    return sites.map(site=>{
+      const bulbs=[]
+      for(const [x,y,x2,y2,n,bend=0] of site.strings){
+        for(let j=0;j<=n;j++){
+          const u=j/n
+          bulbs.push([x+(x2-x)*u,y+(y2-y)*u+4*bend*u*(1-u),4.7])
+        }
+      }
+      for(const [x,y,h,r] of site.trees){
+        for(let j=1;j<h*.41;j++){
+          const u=j/(h*.41)
+          bulbs.push([x+sin(j*2.4)*r*u,y+u*h,4+1.5*sin(j)])
+        }
+      }
+      return {bulbs,site}
+    })
+  }
+  const rigs={christmas:rig(christmasScenes),newyear:rig(newYearScenes)}
+  const lights=chapters.map(({building})=>{
     const layer=document.createElement('canvas')
     layer.className='illuminations'
     layer.setAttribute('aria-hidden','true')
-    chapters[i].building.append(layer)
-    const bulbs=[]
-    for(const [x,y,x2,y2,n,bend=0] of site.strings){
-      for(let j=0;j<=n;j++){
-        const u=j/n
-        bulbs.push([x+(x2-x)*u,y+(y2-y)*u+4*bend*u*(1-u),4.7])
-      }
-    }
-    for(const [x,y,h,r] of site.trees){
-      for(let j=1;j<h*.41;j++){
-        const u=j/(h*.41)
-        bulbs.push([x+sin(j*2.4)*r*u,y+u*h,4+1.5*sin(j)])
-      }
-    }
-    return {layer,c:layer.getContext('2d'),bulbs,site}
+    building.append(layer)
+    return {layer,c:layer.getContext('2d')}
   })
 
   // Reuse the Vermont flag's own artwork, pinning its hoist to the pole.
@@ -252,24 +276,52 @@
   }
 
   function updateLayers(on){
+    on=on&&Look.festive
     for(const [i,{layer,c}] of lights.entries()){
       const {img,node}=chapters[i]
       const visible=on&&!!c&&!node.hidden
       layer.hidden=!visible
       img.classList.remove('flying')
       if(!visible)continue
-      const w=Math.max(1,Math.min(1280,Math.ceil(node.clientWidth*Math.min(1.5,devicePixelRatio))))
-      const h=Math.round(w*winterBounds[i][0]/1536)
+      const tall=Look.current.art.bounds[i][0]
+      const w=Math.max(1,Math.min(1280,Math.ceil(node.clientWidth*Math.min(1.5,devicePixelRatio)*quality)))
+      const h=Math.round(w*tall/1536)
       if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
-      c.setTransform(w/512,0,0,h*3/winterBounds[i][0],0,0)
+      c.setTransform(w/512,0,0,h*3/tall,0,0)
     }
   }
-  function illuminate(t){
-    for(const [i,{layer,c,bulbs,site}] of lights.entries()){
+  // Lights travel slowly along each roofline, gold with an occasional silver.
+  function celebrate(c,bulbs,hero,i,t){
+    const {bounds}=Look.current.art,ground=bounds[i][2]/3
+    c.globalCompositeOperation='lighter'
+    if(hero)for(let k=0;k<5;k++){
+      const x=62+97*k,r=54+5*sin(t*.7+k)
+      c.globalAlpha=.15+.035*sin(t*.9+k*1.7)
+      c.drawImage(gold,x-r,ground-12-r*.62,2*r,1.24*r)
+    }
+    c.globalCompositeOperation='source-over'
+    const strength=hero?1:.62
+    bulbs.forEach(([x,y],n)=>{
+      const wave=Math.pow(.5+.5*sin(t*1.25-n*.31+i),5)
+      const r=3.5+1.9*wave
+      c.globalAlpha=strength*(.42+.58*wave)
+      c.drawImage(n%4===3?silver:gold,x-r,y-r,2*r,2*r)
+    })
+    c.globalAlpha=1
+  }
+  let beat=0
+  function illuminate(t,all){
+    beat++
+    const festive=rigs[Look.environment]
+    for(const [i,{layer,c}] of lights.entries()){
       if(layer.hidden)continue
+      // The small previews change slowly, so they take turns.
+      if(!all&&i!==current()&&(beat+i)%4)continue
+      const {bulbs,site}=festive[i]
       const {img}=chapters[i]
       c.clearRect(0,0,512,342)
       if(!img.complete||!img.naturalWidth)continue
+      if(Look.environment==='newyear'){celebrate(c,bulbs,i===current(),i,t);continue}
       if(i===1){
         if(!img.classList.contains('flying'))img.classList.add('flying')
         flags(c,img,t)
@@ -331,24 +383,44 @@
     }
     ctx.globalAlpha=1
   }
-  let enabled=!reduced.matches, timer, frame, last=0, clock=0
+  // The New Year sky lies behind everything else on the page.
+  const sky=document.createElement('canvas')
+  sky.className='fireworks'
+  sky.setAttribute('aria-hidden','true')
+  sky.hidden=true
+  document.body.prepend(sky)
+  const fireworks=createFireworks(sky)
+  const header=document.querySelector('header')
+  function resizeSky(){
+    if(sky.hidden)return
+    const w=document.documentElement.clientWidth
+    const h=Math.round(world.getBoundingClientRect().bottom+scrollY)
+    sky.style.height=h+'px'
+    if(w&&h)fireworks.resize(w,h,header.offsetHeight,quality)
+  }
+
+  let enabled=!reduced.matches, frame=0, last=0, clock=0, quality=1
   function resize() {
+    if(canvas.hidden)return
     width=canvas.clientWidth
     height=canvas.clientHeight
     if(!width||!height)return
-    const winter=isHoliday()
-    const ratio=Math.min(devicePixelRatio||1,1.6,winter?Math.sqrt(1600000/(width*height)):1350/width)
+    const winter=Look.environment==='christmas'
+    const ratio=Math.min(devicePixelRatio||1,1.6,winter?Math.sqrt(1600000/(width*height)):1350/width)*quality
     const w=Math.round(width*ratio),h=Math.round(height*ratio)
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-    count=Math.min(flakes.length,Math.ceil(58+width*height/4900))
+    count=Math.min(flakes.length,Math.ceil((58+width*height/4900)*quality))
     if(winter)ctx.setTransform(w/width,0,0,h/height,0,0)
     else ctx.setTransform(w/1920,0,0,h/1280,w*.1,h*.1)
   }
-  function draw(now) {
-    clock+=Math.min(.1,(now-last)*.001)
-    last=now
-    if(isHoliday()){flurry(clock);illuminate(clock)}
-    else {
+  function paint(dt,all){
+    if(Look.environment==='christmas'){
+      if(!canvas.hidden)flurry(clock)
+      illuminate(clock,all)
+    }else if(Look.environment==='newyear'){
+      if(dt&&!sky.hidden)fireworks.step(dt)
+      illuminate(clock,all)
+    }else if(!canvas.hidden){
       ctx.clearRect(-192,-128,1920,1280)
       if(scene===1){
         const flagPhoto=chapters[1].img
@@ -359,30 +431,67 @@
         snowfall(clock)
       } else foliage(clock)
     }
-    timer=setTimeout(()=>{frame=requestAnimationFrame(draw)},30)
   }
-  new ResizeObserver(resize).observe(canvas)
-  new ResizeObserver(()=>{if(isHoliday())sync()}).observe(world)
+  // Lower the resolution and particle count if this device can't keep up.
+  let slow=0,seen=0
+  function measure(gap){
+    if(gap>.25||quality<=.5)return
+    seen++
+    if(gap>.024)slow++
+    if(seen<90)return
+    if(slow>45){quality=quality===1?.75:.5;resize();resizeSky();updateLayers(true);paint(0,true)}
+    seen=slow=0
+  }
+  function draw(now) {
+    frame=requestAnimationFrame(draw)
+    const gap=(now-last)*.001
+    if(gap<.0125)return  // 60 frames are enough on a 120 Hz screen
+    last=now
+    measure(gap)
+    const dt=Math.min(.05,gap)
+    clock+=dt
+    paint(dt)
+  }
+  new ResizeObserver(()=>{resize();if(!frame)sync()}).observe(canvas)
+  new ResizeObserver(()=>{if(Look.festive)sync()}).observe(world)
   function sync() {
-    clearTimeout(timer);cancelAnimationFrame(frame)
-    const winter=isHoliday()
-    canvas.hidden=!!(document.hidden || !enabled || document.querySelector('dialog[open]') ||
-      (!winter && world.matches('.moving,.transitioning')))
-    updateLayers(winter&&!canvas.hidden&&!world.matches('.moving,.transitioning'))
-    if(canvas.hidden)return
-    if(!winter && scene!==current())prepare(current())
-    const parent=winter?document.body:chapters[current()].node
-    canvas.className=winter?'flurry':'outdoors'
-    if(canvas.parentNode!==parent)parent.appendChild(canvas)
+    cancelAnimationFrame(frame)
+    frame=0
+    const {environment}=Look
+    const moving=world.matches('.moving,.transitioning')
+    const everyday=environment==='normal'
+    canvas.hidden=environment==='newyear'||!enabled||(everyday&&moving)
+    const night=environment==='newyear'
+    if(sky.hidden===night){sky.hidden=!night;fireworks.clear();stillKey=''}
+    if(!canvas.hidden){
+      if(everyday&&scene!==current())prepare(current())
+      const parent=everyday?chapters[current()].node:document.body
+      canvas.className=everyday?'outdoors':'flurry'
+      if(canvas.parentNode!==parent)parent.appendChild(canvas)
+    }
     resize()
+    resizeSky()
+    updateLayers(!moving)
+    if(night&&!enabled)freeze()
+    paint(0,true)
+    // Behind a dialog or in a hidden tab the last frame stays, at no cost.
+    if(!enabled||document.hidden||document.querySelector('dialog[open]')||(everyday&&canvas.hidden))return
     last=performance.now()
-    draw(last)
+    frame=requestAnimationFrame(draw)
+  }
+  let stillKey=''
+  function freeze(){
+    const key=[Look.theme,sky.width,sky.height].join()
+    if(key===stillKey)return
+    stillKey=key
+    fireworks.still()
   }
   function setMotion(on) {
     enabled=on
+    if(on){stillKey='';fireworks.clear()}
     document.documentElement.classList.toggle("paused",!on)
-    button.title=on?'Pause outdoor effects':'Play outdoor effects'
-    button.setAttribute('aria-label',button.title)
+    button.dataset.tip=on?'Pause effects':'Play effects'
+    button.setAttribute('aria-label',button.dataset.tip)
     button.querySelector('use').setAttribute('href',on?'#pause':'#play')
     sync()
   }
@@ -394,6 +503,8 @@
   for (const el of [world,...chapters.map(ch=>ch.node),...document.querySelectorAll('dialog')]) {
     watch.observe(el,{attributes:true,attributeFilter:['open','class']})
   }
-  document.addEventListener('seasonchange',()=>{scene=-1;sync()})
+  // Paused lights still need drawing once their artwork has arrived.
+  for(const {img} of chapters)img.addEventListener('load',()=>{if(!frame&&Look.festive)sync()})
+  document.addEventListener('lookchange',()=>{scene=-1;stillKey='';fireworks.clear();sync()})
   setMotion(enabled)
 })()

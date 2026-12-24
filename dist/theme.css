@@ -1,0 +1,151 @@
+/* Every colour on the page is a token here. There is one block for each of the
+   six looks. Artwork, glow and firework colours are in environment.js. */
+:root{
+  --ink:#101f35;--muted:#455870;--accent:#0f4fc0;--icon:#3d5069;
+  --cta:#1163e8;--cta-hover:#064dbc;--on-cta:#fff;
+  --card:#fff;--hair:#dfe6ee;--light:#edf5ff;
+  --glass:#f8fcffcf;--panel:#fafcfffa;--edge:#c8d9edb5;--soft:#d5e6fa99;--lift:#164d961f;
+  --dot:#b0bfd1;--track:#d3deea;--ring:#fff;--shadow:#23375652;
+  --tip:#14233b;--on-tip:#fff;--veil:#0a1d3947;--halo-text:none;
+  --sky:
+    linear-gradient(180deg,#fafcff80,#eef8ff12 28%,#e8f6ff00 44%,#f7fbffb8 59%,#fcfdff 69%,#fff 85%),
+    radial-gradient(ellipse 48% 38% at 50% 38%,#ffffffad,transparent 100%),
+    url("daylight.webp") center top/100% 69% no-repeat,#e2f2ff;
+}
+:root.night{
+  --ink:#f2f6ff;--muted:#acbdd3;--accent:#8bbaff;--icon:#c3d1e4;
+  --cta:#1c64dd;--cta-hover:#1553c4;--on-cta:#fff;
+  --card:#0d192b;--hair:#33435e;--light:#1a3354;
+  --glass:#0f2038d9;--panel:#132a47fb;--edge:#aacfff3d;--soft:#558ac34d;--lift:#0207134d;
+  --dot:#6d809b;--track:#33435e;--ring:#0d192b;--shadow:#00000073;
+  --tip:#e8effa;--on-tip:#101f35;--veil:#02081299;
+  --sky:
+    radial-gradient(ellipse 62% 30% at 50% 60%,#2b4d7d73,transparent 100%),
+    linear-gradient(180deg,#081120,#0d1c33 40%,#14294a 60%,#0e1b30 78%,#0b1626);
+  color-scheme:dark;
+}
+:root.christmas{
+  --ink:#0b1d38;--muted:#182f49;--accent:#064835;--icon:#29455a;
+  --cta:#0b6a50;--cta-hover:#08503c;--second:#b3203a;
+  --glass:#eef8ffcf;--edge:#ffffffbd;--soft:#d3ece180;--light:#e9f5f0;--hair:#d8e4ea;
+  --dot:#7893b2;--track:#7391b6;--tip:#0d3a2e;
+  --script:#8c1230;--shine:#ec5a32;--star:#d07a08;--halo-text:0 1px 6px #ffffffb0;
+  --sky:linear-gradient(#eef8ff4f,transparent 34%,transparent 58%,#d4e7ff52 95%),
+    #cbddf1 url("winter/light.webp") center/cover no-repeat;
+}
+:root.christmas.night{
+  --ink:#f2f6ff;--muted:#e2edff;--accent:#c6f8e2;--icon:#dce8f8;
+  --cta:#177457;--cta-hover:#115c45;--second:#ff9c97;
+  --card:#0d1b2e;--glass:#0b1c38c9;--panel:#132a40fb;--edge:#cee4ff47;--soft:#3f8f7359;--light:#15382f;--hair:#31455a;
+  --dot:#8ca4c4;--track:#6d86ab;--ring:#0d1f3b;--tip:#e6f6ef;--on-tip:#0c2c23;
+  --script:#ffdf94;--shine:#fffefa;--star:#fff4b4;--halo-text:0 1px 6px #031333bf;
+  --sky:linear-gradient(transparent 38%,#06133324 55%,#071835a3 100%),
+    #07162e url("winter/dark.webp") center/cover no-repeat;
+}
+:root.newyear{
+  --ink:#1c2033;--muted:#47424f;--accent:#694206;--icon:#4b4553;
+  --cta:#1f2438;--cta-hover:#343b58;--on-cta:#ffe9bd;
+  --card:#fffdf9;--hair:#eadfcd;--light:#fbf0da;
+  --glass:#fffaf0c4;--panel:#fffcf6fa;--edge:#dcc18a9c;--soft:#f3dfb2a6;--lift:#5a3d0b21;
+  --dot:#b7a88f;--track:#cdbd9f;--ring:#fffaf0;--shadow:#4a3a2852;--tip:#1f2438;--on-tip:#ffe9bd;
+  --script:#7a4f0c;--shine:#d79a2b;--halo-text:0 0 10px #fff8ebcc;
+  --sky:linear-gradient(transparent 52%,#fdf7ec8c 66%,#fcf7ef 88%),
+    #f3e6d6 url("newyear/light.webp") center/cover no-repeat;
+}
+:root.newyear.night{
+  --ink:#fbf6ea;--muted:#d2cbcb;--accent:#f1d18b;--icon:#e2d9cb;
+  --cta:#e8c477;--cta-hover:#f6dca0;--on-cta:#1b1508;
+  --card:#11142a;--hair:#3b3850;--light:#2c2739;
+  --glass:#12152cc9;--panel:#1a1c36fb;--edge:#e8c47747;--soft:#e8c4772e;--lift:#02030d59;
+  --dot:#8a8498;--track:#4d4861;--ring:#11142a;--shadow:#00000080;--tip:#fbeecb;--on-tip:#1b1508;
+  --script:#e9c678;--shine:#fffaf0;--halo-text:0 1px 8px #060a18cc;
+  --sky:linear-gradient(transparent 56%,#080c1d73 72%,#080c1d 96%),
+    #0a0f20 url("newyear/dark.webp") center/cover no-repeat;
+}
+body{background:var(--sky)}
+@media(max-width:790px){:root:not(.christmas,.newyear,.night) body{background-size:auto,auto,100% 69%,auto}}
+#chapter,.base{text-shadow:var(--halo-text)}
+#details,.contact{text-shadow:none}
+.base .hint{color:var(--muted)}
+dialog::backdrop{background:var(--veil)}
+.night .outdoors{filter:brightness(.6) saturate(.85)}
+.night.christmas .facade img{filter:brightness(.92)}
+
+/* The page cross-fades between looks. See changeLook in ui.js. */
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:ease}
+
+/* ---- Icons: one size, one stroke, one set of states ---- */
+.tools{gap:4px}
+.tools button,.contact a,.step,.feedback button{color:var(--icon)}
+.tools button svg{width:19px;height:19px}
+.tools svg,.contact svg,.step svg,.info svg,.glyph{transition:transform .22s cubic-bezier(.3,1.5,.5,1),color .2s}
+:is(.tools button,.contact a,.step,.feedback button):is(:hover,:focus-visible){color:var(--accent)}
+:is(.tools button,.contact a):is(:hover,[aria-expanded=true]){background:var(--soft)}
+:is(.tools button,.contact a,.feedback button):hover :is(svg,.glyph){transform:translateY(-1px) scale(1.07)}
+:is(.tools button,.contact a,.feedback button,.step):active :is(svg,.glyph){transform:scale(.86);transition-duration:.06s}
+#nextPlace:hover svg{transform:translateX(2px)}
+#prev svg{transform:rotate(180deg)}
+#prev:hover svg{transform:translateX(-2px) rotate(180deg)}
+.contact a:focus-visible,.tools button:focus-visible{outline-offset:-2px}
+
+/* Reactions keep a recognisable tone in every look. */
+[data-kind]{--tone:#2f6fdd}
+[data-kind=down]{--tone:#64748b}[data-kind=heart]{--tone:#d6324b}[data-kind=star]{--tone:#b87905}
+[data-kind=smile]{--tone:#a97a00}[data-kind=fire]{--tone:#d9531e}[data-kind=cheer]{--tone:#8a4fd0}[data-kind=rocket]{--tone:#0f7f93}
+.night [data-kind]{--tone:#86b4ff}
+.night [data-kind=down]{--tone:#a9b8cd}.night [data-kind=heart]{--tone:#ff8595}.night [data-kind=star]{--tone:#ffcf5c}
+.night [data-kind=smile]{--tone:#f6d264}.night [data-kind=fire]{--tone:#ff9b66}.night [data-kind=cheer]{--tone:#c9a2ff}.night [data-kind=rocket]{--tone:#7fd8e6}
+[data-kind] .glyph{color:var(--tone);fill:color-mix(in srgb,var(--tone) 15%,transparent)}
+.reaction span{color:var(--ink)}
+
+/* Christmas: red and green take turns, with a small swing on hover. */
+.christmas #look,.christmas .contact a:nth-child(even),.christmas #react-toggle{color:var(--accent)}
+.christmas .contact a:nth-child(odd),.christmas #homebase{color:var(--second)}
+.christmas :is(.tools button,.contact a,.feedback button):hover :is(svg,.glyph){animation:swing .6s ease}
+@keyframes swing{30%{transform:rotate(-11deg) scale(1.06)}65%{transform:rotate(8deg) scale(1.06)}100%{transform:none}}
+
+/* The pine branches in the corner are busy, so the row gets its own surface. */
+@media(min-width:791px) and (min-height:551px){.christmas .contact{background:var(--glass);border-radius:14px;backdrop-filter:blur(9px)}}
+
+/* New Year: warm metal, and a single glint on hover. */
+.newyear #look,.newyear .contact a,.newyear #react-toggle,.newyear #homebase{color:var(--accent)}
+.newyear :is(.tools button,.contact a,#react-toggle,#homebase){position:relative}
+.newyear :is(.tools button,.contact a,#react-toggle,#homebase)::after{
+  content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;background:var(--shine);opacity:0;pointer-events:none;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)
+}
+.newyear :is(.tools button,.contact a,#react-toggle,#homebase):is(:hover,:focus-visible)::after{animation:glint .7s ease-out}
+@keyframes glint{0%{opacity:0;transform:scale(.2) rotate(-30deg)}45%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(.5) rotate(35deg)}}
+.newyear #details{box-shadow:0 5px 18px var(--lift),inset 0 0 0 1px #e8c47766}
+.for-newyear span::before{content:none!important}
+.for-newyear span::after{background:var(--shine)!important;top:-.12em!important;right:-.3em!important}
+.newyear .halo canvas{animation:breathe 6.5s ease-in-out infinite}
+.christmas .halo canvas{animation:breathe 8s ease-in-out infinite}
+.paused .halo canvas{animation-play-state:paused}
+@keyframes breathe{50%{opacity:.8}}
+
+/* ---- Environment menu ---- */
+.looks{position:relative}
+#look-menu{
+  position:absolute;top:calc(100% + 8px);right:0;z-index:8;min-width:172px;padding:6px;display:grid;gap:2px;
+  background:var(--panel);border:1px solid var(--edge);border-radius:16px;box-shadow:0 12px 34px var(--lift),0 2px 8px var(--lift);
+  transform-origin:80% 0;animation:open-menu .16s ease-out
+}
+@keyframes open-menu{from{opacity:0;transform:translateY(-5px) scale(.97)}}
+.tools #look-menu button{display:grid;grid-template-columns:18px 1fr 16px;gap:11px;place-items:center start;width:100%;height:40px;padding:0 11px;border-radius:11px;text-align:left;font-size:14px;color:var(--ink)}
+.tools #look-menu button svg{width:18px;height:18px;color:var(--icon)}
+.tools #look-menu button svg:last-child{width:15px;height:15px;opacity:0;color:var(--accent)}
+.tools #look-menu [aria-checked=true]{font-weight:600}
+.tools #look-menu [aria-checked=true] svg{color:var(--accent);opacity:1!important}
+.tools #look-menu button::after{content:none}
+
+/* ---- Tooltip ---- */
+#tip{
+  position:fixed;z-index:20;max-width:min(260px,calc(100vw - 16px));padding:6px 10px;border-radius:8px;
+  background:var(--tip);color:var(--on-tip);font-size:12.5px;font-weight:500;line-height:1.35;pointer-events:none;
+  box-shadow:0 4px 14px var(--lift);animation:tip .14s ease-out
+}
+@keyframes tip{from{opacity:0;transform:translateY(3px)}}
+@media(forced-colors:active){#tip,#look-menu{border:1px solid CanvasText}}
+@media print{.fireworks,.halo,#tip,.contact{display:none}}

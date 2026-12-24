@@ -1,5 +1,5 @@
-// Icons and counts belong to the portfolio as a whole. A season change only
-// changes the visible SVG. It never starts a visit or resets a reaction.
+// Icons and counts belong to the portfolio as a whole. Changing the look only
+// restyles the icons. It never starts a visit or resets a reaction.
 ;(() => {
   const dock=document.querySelector('.feedback')
   const toggle=dock.querySelector('#react-toggle')
@@ -36,19 +36,17 @@
   const ns='http://www.w3.org/2000/svg'
   function glyph(key){
     const svg=document.createElementNS(ns,'svg')
-    svg.setAttribute('viewBox','0 0 32 32')
+    svg.setAttribute('viewBox','0 0 24 24')
     svg.setAttribute('aria-hidden','true')
     svg.setAttribute('class','glyph')
-    for(const season of ['c','w']){
-      const use=document.createElementNS(ns,'use')
-      use.setAttribute('href','#'+season+'-'+key)
-      svg.append(use)
-    }
+    const use=document.createElementNS(ns,'use')
+    use.setAttribute('href','#'+key)
+    svg.append(use)
     return svg
   }
-  toggle.append(glyph('plus'))
+  toggle.append(glyph('react'))
   visits.prepend(glyph('eye'))
-  dock.querySelector('#homebase').prepend(glyph('home'))
+  dock.querySelector('#homebase').prepend(glyph('house'))
 
   function setPicker(open,returnFocus=false){
     picker.hidden=!open
@@ -113,8 +111,8 @@
   function render(){
     const n=totals?.visit
     visits.querySelector('span').textContent=n===undefined?'…':compact(n)
-    visits.title=n===undefined?'Connecting to visit totals':full.format(n)+(n===1?' visit':' visits')
-    visits.setAttribute('aria-label',visits.title)
+    visits.dataset.tip=n===undefined?'Connecting to visit totals':full.format(n)+(n===1?' visit':' visits')
+    visits.setAttribute('aria-label',visits.dataset.tip)
     const pending=Object.create(null)
     for(const item of queue)pending[item.kind]=(pending[item.kind]||0)+1
     let visible=false
@@ -123,8 +121,8 @@
       row.hidden=count===0
       if(count)visible=true
       label.textContent=compact(count)
-      row.title=name+' · '+full.format(count)+(pending[key]?' · saving':'')+'. Add one more'
-      row.setAttribute('aria-label',row.title)
+      row.dataset.tip=name+' · '+full.format(count)+(pending[key]?' · saving':'')+'. Add one more'
+      row.setAttribute('aria-label',row.dataset.tip)
       row.classList.toggle('saving',!!pending[key])
     }
     list.hidden=!visible
@@ -132,13 +130,15 @@
   for(const [key,name] of options){
     const choice=document.createElement('button')
     choice.type='button'
-    choice.title=name
+    choice.dataset.tip=name
+    choice.dataset.kind=key
     choice.setAttribute('aria-label',name)
     choice.append(glyph(key))
     picker.append(choice)
     const row=document.createElement('button')
     row.type='button'
     row.className='reaction'
+    row.dataset.kind=key
     const label=document.createElement('span')
     row.append(glyph(key),label)
     list.append(row)
